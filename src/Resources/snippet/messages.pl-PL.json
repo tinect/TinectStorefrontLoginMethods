@@ -1,4 +1,143 @@
 {
+    "tinect-passkeys": {
+        "login": {
+            "button": "Zaloguj się kluczem dostępu",
+            "error": "Nie udało się zalogować kluczem dostępu. Spróbuj ponownie lub zaloguj się hasłem.",
+            "errorThrottled": "Zbyt wiele prób logowania. Odczekaj chwilę.",
+            "errorNotAllowed": "Logowanie kluczem dostępu zostało anulowane lub nie powiodło się. Spróbuj ponownie lub zaloguj się hasłem."
+        },
+        "profile": {
+            "title": "Klucze dostępu",
+            "description": "Klucz dostępu pozwala Ci logować się bez hasła – odciskiem palca, rozpoznawaniem twarzy lub kodem PIN urządzenia.",
+            "createdAt": "Utworzono",
+            "lastUsedAt": "ostatnio używany",
+            "delete": "Usuń",
+            "hint": "Swoimi kluczami dostępu zarządzasz na osobnej stronie w koncie klienta.",
+            "manage": "Zarządzaj kluczami dostępu",
+            "listTitle": "Twoje klucze dostępu",
+            "count": "{1} 1 klucz dostępu|]1,Inf[ Liczba kluczy dostępu: %count%",
+            "empty": "Nie dodałeś jeszcze żadnego klucza dostępu."
+        },
+        "register": {
+            "button": "Dodaj klucz dostępu",
+            "nameLabel": "Nazwa",
+            "namePlaceholder": "np. laptop lub telefon",
+            "defaultName": "Klucz dostępu",
+            "passwordLabel": "Aktualne hasło",
+            "errorPassword": "Wpisane hasło jest nieprawidłowe.",
+            "errorThrottled": "Zbyt wiele prób. Odczekaj chwilę.",
+            "error": "Nie udało się dodać klucza dostępu. Spróbuj ponownie.",
+            "unsupported": "Twoja przeglądarka nie obsługuje kluczy dostępu. Użyj innej przeglądarki.",
+            "success": "Klucz dostępu został dodany.",
+            "errorLimit": "Osiągnąłeś maksymalną liczbę kluczy dostępu. Najpierw usuń jeden z kluczy.",
+            "confirmWithPasskey": "Ponieważ logowanie hasłem jest wyłączone, dodanie klucza potwierdzasz najpierw jednym z istniejących kluczy dostępu.",
+            "title": "Dodaj nowy klucz dostępu",
+            "errorNotAllowed": "Dodawanie klucza dostępu zostało anulowane lub nie powiodło się. Spróbuj ponownie."
+        },
+        "delete": {
+            "success": "Klucz dostępu został usunięty.",
+            "confirmTitle": "Usuń klucz dostępu",
+            "confirmText": "Czy na pewno chcesz usunąć klucz dostępu <strong>%name%</strong>? Nie będziesz już mógł się nim logować.",
+            "cancel": "Anuluj",
+            "confirm": "Usuń klucz dostępu"
+        },
+        "mail": {
+            "subject": "Do Twojego konta dodano nowy klucz dostępu",
+            "preHeader": "Do Twojego konta klienta dodano nowy klucz dostępu.",
+            "text": "do Twojego konta klienta właśnie dodano nowy klucz dostępu:",
+            "createdAt": "Czas:",
+            "device": "Urządzenie:",
+            "ipAddress": "Adres IP (skrócony):",
+            "passkeyName": "Nazwa nadana przy dodawaniu:",
+            "ifYou": "Jeśli to Ty, nie musisz nic więcej robić.",
+            "ifNotYou": "Jeśli to nie Ty, natychmiast usuń klucz dostępu w swoim koncie i zmień hasło:",
+            "manage": "Zarządzaj kluczami dostępu",
+            "passwordLoginDisabled": {
+                "subject": "Logowanie hasłem do Twojego konta zostało wyłączone",
+                "preHeader": "Logowanie hasłem do Twojego konta klienta zostało wyłączone.",
+                "text": "logowanie hasłem do Twojego konta klienta zostało właśnie wyłączone. Od teraz logujesz się wyłącznie kluczem dostępu.",
+                "ifNotYou": "Jeśli to nie Ty, natychmiast użyj opcji „Nie pamiętasz hasła?” na stronie logowania. Dzięki temu logowanie hasłem zostanie ponownie włączone. Następnie sprawdź swoje klucze dostępu:"
+            },
+            "passwordLoginEnabled": {
+                "subject": "Logowanie hasłem do Twojego konta zostało ponownie włączone",
+                "preHeader": "Logowanie hasłem do Twojego konta klienta zostało ponownie włączone.",
+                "ifNotYou": "Jeśli to nie Ty, natychmiast zmień hasło i sprawdź swoje klucze dostępu:",
+                "reason": {
+                    "customer": "logowanie hasłem do Twojego konta klienta zostało właśnie ponownie włączone w ustawieniach konta.",
+                    "recovery": "logowanie hasłem do Twojego konta klienta zostało właśnie ponownie włączone, ponieważ Twoje hasło zostało zresetowane za pomocą opcji „Nie pamiętasz hasła?”.",
+                    "lastPasskeyRemoved": "logowanie hasłem do Twojego konta klienta zostało właśnie ponownie włączone, ponieważ usunięto ostatni klucz dostępu.",
+                    "administration": "logowanie hasłem do Twojego konta klienta zostało właśnie ponownie włączone przez nasze biuro obsługi klienta."
+                }
+            }
+        },
+        "passwordLogin": {
+            "description": "Logujesz się wyłącznie kluczami dostępu? Wtedy możesz wyłączyć logowanie hasłem do swojego konta. Skradzione hasło nie wystarczy już wtedy, aby dostać się do Twojego konta.",
+            "disable": "Wyłącz logowanie hasłem",
+            "disabledInfo": "Logowanie hasłem do Twojego konta jest wyłączone, logujesz się wyłącznie kluczami dostępu. Opcja „Nie pamiętasz hasła?” automatycznie ponownie włącza logowanie hasłem.",
+            "enable": "Włącz ponownie logowanie hasłem",
+            "disabledSuccess": "Logowanie hasłem zostało wyłączone.",
+            "enabledSuccess": "Logowanie hasłem zostało ponownie włączone.",
+            "errorNoPasskey": "Najpierw dodaj klucz dostępu.",
+            "reEnabledLastPasskey": "Ponieważ nie masz już żadnego klucza dostępu, logowanie hasłem zostało ponownie włączone.",
+            "disableConfirmText": "Czy na pewno chcesz wyłączyć logowanie hasłem? Potem będziesz logować się wyłącznie kluczem dostępu. W każdej chwili możesz je ponownie włączyć za pomocą opcji „Nie pamiętasz hasła?”.",
+            "disableConfirm": "Tak, wyłącz",
+            "enableConfirmText": "Czy na pewno chcesz ponownie włączyć logowanie hasłem? Twoje konto będzie wtedy znów dostępne za pomocą hasła.",
+            "enableConfirm": "Tak, włącz ponownie",
+            "confirmWithPasskey": "Dla Twojego bezpieczeństwa potwierdzisz następnie zmianę swoim kluczem dostępu.",
+            "errorConfirmation": "Potwierdzenie kluczem dostępu nie powiodło się. Spróbuj ponownie.",
+            "title": "Logowanie hasłem",
+            "statusDisabled": "Wyłączone · tylko klucz dostępu",
+            "statusEnabled": "Włączone",
+            "errorNotAllowed": "Potwierdzenie kluczem dostępu zostało anulowane lub nie powiodło się. Spróbuj ponownie."
+        },
+        "account": {
+            "link": "Klucze dostępu"
+        }
+    },
+    "error": {
+        "TINECT_PASSKEYS_PASSWORD_LOGIN_DISABLED": "Nie możesz zmienić adresu e-mail, gdy logowanie hasłem jest wyłączone. Najpierw włącz logowanie hasłem w sekcji „Klucze dostępu”.",
+        "TINECT_OAUTH_ENFORCED_EMAIL_DOMAIN": "Nie możesz tutaj użyć tego adresu e-mail. Zaloguj się za pomocą formularza logowania lub skontaktuj się z właścicielem sklepu."
+    },
+    "tinect-oauth": {
+        "login": {
+            "orLoginWith": "lub kontynuuj przez",
+            "loginWith": "Zaloguj się przez %provider%"
+        },
+        "connect": {
+            "title": "Połączone konta",
+            "connect": "Połącz z %provider%",
+            "disconnect": "Rozłącz",
+            "statusConnected": "Połączono",
+            "statusNotConnected": "Nie połączono",
+            "success": "Twoje konto zostało połączone z %provider%.",
+            "disconnectConfirmTitle": "Rozłącz konto",
+            "disconnectConfirmText": "Czy na pewno chcesz odłączyć %provider% od swojego konta?",
+            "disconnectConfirmCancel": "Anuluj"
+        },
+        "disconnect": {
+            "success": "Twoje konto zostało odłączone od %provider%."
+        },
+        "resetPassword": {
+            "useOAuth": "Do Twojego konta nie logujesz się hasłem. Użyj przycisku poniżej, aby przejść do swojego konta."
+        },
+        "error": {
+            "emailConfirmationRequired": "Potwierdź swój adres e-mail, klikając link w wiadomości w skrzynce odbiorczej, a następnie zaloguj się ponownie.",
+            "emailAlreadyRegistered": "Masz już konto z tym adresem e-mail. Zaloguj się hasłem i połącz konto w swoim profilu.",
+            "clientNotFound": "Ta metoda logowania jest niedostępna. Wybierz inną metodę logowania.",
+            "providerNotConfigured": "Ta metoda logowania jest obecnie niedostępna. Skontaktuj się z naszym biurem obsługi klienta.",
+            "invalidState": "Coś poszło nie tak. Spróbuj zalogować się ponownie.",
+            "providerError": "Logowanie nie powiodło się: %error%",
+            "missingCode": "Logowanie nie powiodło się. Spróbuj ponownie.",
+            "loginFailed": "Logowanie nie powiodło się. Spróbuj ponownie lub wybierz inną metodę logowania. Jeśli problem będzie się powtarzał, skontaktuj się z naszym biurem obsługi klienta.",
+            "noAccountFound": "Nie znaleźliśmy konta pasującego do Twojego logowania przez %provider%. Najpierw się zarejestruj, aby kontynuować.",
+            "accountAlreadyConnected": "To konto jest już połączone z innym kontem klienta. Zaloguj się na tamto konto lub skontaktuj się z naszym biurem obsługi klienta.",
+            "loginRequired": "Zaloguj się, zanim połączysz konto.",
+            "connectFailed": "Nie udało się połączyć konta. Spróbuj ponownie.",
+            "disconnectFailed": "Nie udało się odłączyć konta. Spróbuj ponownie.",
+            "emailMismatch": "Adres e-mail z wybranej metody logowania nie zgadza się z adresem e-mail Twojego konta. Jeśli Twój adres e-mail się zmienił, skontaktuj się z właścicielem sklepu.",
+            "enforcedProvider": "Ta opcja logowania jest niedostępna dla Twojego adresu e-mail. Wpisz swój adres e-mail w formularzu logowania, a automatycznie przekierujemy Cię do właściwej strony logowania."
+        }
+    },
     "tinect-2fa": {
         "login": {
             "title": "Uwierzytelnianie dwuskładnikowe",

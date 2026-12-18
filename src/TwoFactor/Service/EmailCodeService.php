@@ -245,13 +245,13 @@ readonly class EmailCodeService
 
         $data = [
             'recipients' => [$customer->getEmail() => $customer->getFirstName() . ' ' . $customer->getLastName()],
-            'senderName' => $mailTemplate->getTranslation('senderName'),
+            'senderName' => $this->translatedString($mailTemplate, 'senderName'),
             'salesChannelId' => $context->getSalesChannelId(),
             'templateId' => $mailTemplate->getId(),
             'customFields' => $mailTemplate->getCustomFields(),
-            'contentHtml' => $mailTemplate->getTranslation('contentHtml'),
-            'contentPlain' => $mailTemplate->getTranslation('contentPlain'),
-            'subject' => $mailTemplate->getTranslation('subject'),
+            'contentHtml' => $this->translatedString($mailTemplate, 'contentHtml') ?? '',
+            'contentPlain' => $this->translatedString($mailTemplate, 'contentPlain') ?? '',
+            'subject' => $this->translatedString($mailTemplate, 'subject') ?? '',
             'mediaIds' => [],
         ];
 
@@ -271,6 +271,13 @@ readonly class EmailCodeService
         }
 
         return $mail === null ? null : $code;
+    }
+
+    private function translatedString(MailTemplateEntity $mailTemplate, string $field): ?string
+    {
+        $value = $mailTemplate->getTranslation($field);
+
+        return \is_string($value) ? $value : null;
     }
 
     /**
