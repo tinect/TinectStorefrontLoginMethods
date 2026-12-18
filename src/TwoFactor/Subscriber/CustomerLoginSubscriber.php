@@ -18,8 +18,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Routing\RouterInterface;
+use Tinect\StorefrontLoginMethods\Login\LoginMethod;
 use Tinect\StorefrontLoginMethods\TwoFactor\Event\StorefrontTwoFactorAuthEvent;
 use Tinect\StorefrontLoginMethods\TwoFactor\Event\StorefrontTwoFactorCancelEvent;
+use Tinect\StorefrontLoginMethods\TwoFactor\Service\ConfigurationService;
 use Tinect\StorefrontLoginMethods\TwoFactor\Service\CustomerMethodResolver;
 use Tinect\StorefrontLoginMethods\TwoFactor\Service\EmailCodeService;
 use Tinect\StorefrontLoginMethods\TwoFactor\Service\TrustedDeviceService;
@@ -46,6 +48,7 @@ readonly class CustomerLoginSubscriber implements EventSubscriberInterface
         private CustomerMethodResolver $methodResolver,
         private TrustedDeviceService $trustedDeviceService,
         private EmailCodeService $emailCodeService,
+        private ConfigurationService $configurationService,
     ) {
     }
 
@@ -121,7 +124,13 @@ readonly class CustomerLoginSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $method = $this->methodResolver->resolve($customer->getId(), $event->getSalesChannelContext()->getSalesChannelId(), $customer->getEmail());
+        $salesChannelId = $event->getSalesChannelContext()->getSalesChannelId();
+        $loginMethod = LoginMethod::fromRequest($request);
+        if ($loginMethod !== null && $this->configurationService->isSkippedAfter($loginMethod, $salesChannelId)) {
+            return;
+        }
+
+        $method = $this->methodResolver->resolve($customer->getId(), $salesChannelId, $customer->getEmail());
         if ($method === null || $this->trustedDeviceService->isTrusted($request, $customer->getId())) {
             return;
         }

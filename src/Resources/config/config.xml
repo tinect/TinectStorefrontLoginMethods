@@ -50,5 +50,23 @@
             <min>0</min>
             <defaultValue>30</defaultValue>
         </input-field>
+
+        <input-field type="bool">
+            <name>twoFactorSkipAfterPasskey</name>
+            <label>Skip 2FA after passkey login</label>
+            <label lang="de-DE">2FA nach Passkey-Anmeldung überspringen</label>
+            <helpText>A passkey is already secured by the customer's device (fingerprint, face or PIN), so it counts as two factors. Turn this off to ask for the code after a passkey login as well.</helpText>
+            <helpText lang="de-DE">Ein Passkey ist bereits durch das Gerät des Kunden geschützt (Fingerabdruck, Gesicht oder PIN) und zählt daher als zwei Faktoren. Ausschalten, um auch nach einer Passkey-Anmeldung den Code abzufragen.</helpText>
+            <defaultValue>true</defaultValue>
+        </input-field>
+
+        <input-field type="bool">
+            <name>twoFactorSkipAfterOAuth</name>
+            <label>Skip 2FA after social login</label>
+            <label lang="de-DE">2FA nach Social Login überspringen</label>
+            <helpText>The account at the social login provider is protected by its own login, often with its own 2FA. Turn this off to ask for the code after a social login as well.</helpText>
+            <helpText lang="de-DE">Das Konto beim Social-Login-Anbieter ist durch dessen eigene Anmeldung geschützt, oft mit eigener 2FA. Ausschalten, um auch nach einem Social Login den Code abzufragen.</helpText>
+            <defaultValue>true</defaultValue>
+        </input-field>
     </card>
 </config>

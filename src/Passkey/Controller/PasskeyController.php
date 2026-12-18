@@ -25,6 +25,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Tinect\StorefrontLoginMethods\Login\LoginMethod;
 use Tinect\StorefrontLoginMethods\Passkey\Event\AbstractPasswordLoginEvent;
 use Tinect\StorefrontLoginMethods\Passkey\Event\PasskeyAddedEvent;
 use Tinect\StorefrontLoginMethods\Passkey\Page\Account\Passkeys\AccountPasskeysPageLoader;
@@ -132,6 +133,7 @@ class PasskeyController extends StorefrontController
                 throw new \RuntimeException('Customer is not allowed to log in');
             }
 
+            LoginMethod::Passkey->mark($request);
             $this->accountService->loginById($customer->getId(), $context);
             $this->passkeyRepository->updateAfterLogin($passkey['id'], $this->webauthnService->serialize($credentialRecord));
         } catch (\Throwable $exception) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tinect\StorefrontLoginMethods\TwoFactor\Service;
 
 use Shopware\Core\System\SystemConfig\SystemConfigService;
+use Tinect\StorefrontLoginMethods\Login\LoginMethod;
 
 readonly class ConfigurationService
 {
@@ -66,6 +67,21 @@ readonly class ConfigurationService
         }
 
         return array_values($domains);
+    }
+
+    /**
+     * Whether a login with this method asks for the second factor. A passkey is a second factor of its own, and
+     * social login providers usually have their own; both can be turned off per sales channel.
+     * Unset counts as on (skip), like the defaults in config.xml.
+     */
+    public function isSkippedAfter(LoginMethod $method, ?string $salesChannelId = null): bool
+    {
+        $key = match ($method) {
+            LoginMethod::Passkey => 'twoFactorSkipAfterPasskey',
+            LoginMethod::OAuth => 'twoFactorSkipAfterOAuth',
+        };
+
+        return $this->systemConfig->get(self::CONFIGURATION_KEY . $key, $salesChannelId) !== false;
     }
 
     public function getStorefrontTrustedDeviceDays(?string $salesChannelId = null): int

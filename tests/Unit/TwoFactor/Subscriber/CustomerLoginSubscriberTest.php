@@ -1,0 +1,107 @@
+<?php declare(strict_types=1);
+
+namespace Tinect\StorefrontLoginMethods\Tests\Unit\TwoFactor\Subscriber;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Shopware\Core\Checkout\Customer\CustomerEntity;
+use Shopware\Core\Checkout\Customer\Event\CustomerLoginEvent;
+use Shopware\Core\System\SalesChannel\SalesChannelContext;
+use Shopware\Core\Test\Stub\SystemConfigService\StaticSystemConfigService;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Routing\RouterInterface;
+use Tinect\StorefrontLoginMethods\Login\LoginMethod;
+use Tinect\StorefrontLoginMethods\TwoFactor\Service\ConfigurationService;
+use Tinect\StorefrontLoginMethods\TwoFactor\Service\CustomerMethodResolver;
+use Tinect\StorefrontLoginMethods\TwoFactor\Service\EmailCodeService;
+use Tinect\StorefrontLoginMethods\TwoFactor\Service\TrustedDeviceService;
+use Tinect\StorefrontLoginMethods\TwoFactor\Subscriber\CustomerLoginSubscriber;
+
+final class CustomerLoginSubscriberTest extends TestCase
+{
+    private const SALES_CHANNEL_ID = '0198142d65c072ec9ba3091e0f221a5f';
+
+    /**
+     * @return iterable<string, array{LoginMethod|null, array<string, bool>, bool}>
+     */
+    public static function loginProvider(): iterable
+    {
+        yield 'password login asks' => [null, [], true];
+        yield 'passkey skips by default' => [LoginMethod::Passkey, [], false];
+        yield 'social login skips by default' => [LoginMethod::OAuth, [], false];
+        yield 'passkey skips when on' => [LoginMethod::Passkey, ['twoFactorSkipAfterPasskey' => true], false];
+        yield 'passkey asks when off' => [LoginMethod::Passkey, ['twoFactorSkipAfterPasskey' => false], true];
+        yield 'social login asks when off' => [LoginMethod::OAuth, ['twoFactorSkipAfterOAuth' => false], true];
+        yield 'social login option does not affect passkey' => [LoginMethod::Passkey, ['twoFactorSkipAfterOAuth' => false], false];
+        yield 'passkey option does not affect social login' => [LoginMethod::OAuth, ['twoFactorSkipAfterPasskey' => false], false];
+    }
+
+    /**
+     * @param array<string, bool> $config
+     */
+    #[DataProvider('loginProvider')]
+    public function testAsksForSecondFactorDependingOnLoginMethod(?LoginMethod $method, array $config, bool $asks): void
+    {
+        $request = new Request();
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        $method?->mark($request);
+
+        $this->login($request, $config);
+
+        static::assertSame($asks, $request->getSession()->has(CustomerLoginSubscriber::SESSION_NAME));
+    }
+
+    public function testSkipOptionIsReadPerSalesChannel(): void
+    {
+        $request = new Request();
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        LoginMethod::Passkey->mark($request);
+
+        $this->login($request, [self::SALES_CHANNEL_ID => ['TinectStorefrontLoginMethods.config.twoFactorSkipAfterPasskey' => false]], prefixed: true);
+
+        static::assertTrue($request->getSession()->has(CustomerLoginSubscriber::SESSION_NAME));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private function login(Request $request, array $config, bool $prefixed = false): void
+    {
+        if (!$prefixed) {
+            $prefixedConfig = [];
+            foreach ($config as $key => $value) {
+                $prefixedConfig[ConfigurationService::CONFIGURATION_KEY . $key] = $value;
+            }
+            $config = $prefixedConfig;
+        }
+
+        $requestStack = new RequestStack();
+        $requestStack->push($request);
+
+        $methodResolver = static::createStub(CustomerMethodResolver::class);
+        $methodResolver->method('resolve')->willReturn('totp');
+
+        $subscriber = new CustomerLoginSubscriber(
+            $requestStack,
+            static::createStub(RouterInterface::class),
+            $methodResolver,
+            static::createStub(TrustedDeviceService::class),
+            static::createStub(EmailCodeService::class),
+            new ConfigurationService(new StaticSystemConfigService($config)),
+        );
+
+        $customer = new CustomerEntity();
+        $customer->setId('0198142d65c072ec9ba3091e0f221a60');
+        $customer->setEmail('max@example.com');
+        $customer->setGuest(false);
+
+        $context = static::createStub(SalesChannelContext::class);
+        $context->method('getSalesChannelId')->willReturn(self::SALES_CHANNEL_ID);
+        $context->method('getImitatingUserId')->willReturn(null);
+
+        $subscriber->onCustomerLoginEvent(new CustomerLoginEvent($context, $customer, 'token'));
+    }
+}

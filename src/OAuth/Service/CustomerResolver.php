@@ -21,6 +21,7 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Storefront\Framework\Routing\RequestTransformer;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Tinect\StorefrontLoginMethods\Login\LoginMethod;
 use Tinect\StorefrontLoginMethods\OAuth\Contract\User;
 use Tinect\StorefrontLoginMethods\OAuth\Event\OAuthCustomerConnectedEvent;
 use Tinect\StorefrontLoginMethods\OAuth\Event\OAuthCustomerDisconnectedEvent;
@@ -396,6 +397,11 @@ final readonly class CustomerResolver
 
         if ($customer->getDoubleOptInRegistration() && $customer->getDoubleOptInConfirmDate() === null) {
             throw new OAuthEmailConfirmationRequiredException();
+        }
+
+        $request = $this->requestStack->getMainRequest();
+        if ($request !== null) {
+            LoginMethod::OAuth->mark($request);
         }
 
         $this->accountService->loginById($customerId, $context);

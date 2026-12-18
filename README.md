@@ -292,6 +292,14 @@ Google and generic OIDC settings accept an optional `prompt` string. Google defa
 - Local QR code generation
 
 2FA for customers is turned off after installing. Turn it on in the plugin configuration ("Enable 2FA for customers").
+
+### Passkeys and social login
+
+A login with a passkey does not ask for the second factor: the passkey is already secured by the customer's device
+(fingerprint, face or PIN). A social login does not ask for it either, the account at the provider has its own login and
+often its own 2FA. Turn off "Skip 2FA after passkey login" or "Skip 2FA after social login" in the plugin configuration
+to ask for the code after these logins as well, e.g. when enforcing 2FA for employees. Both can be set per sales channel.
+Trusted devices skip the second factor after every login method.
 The 2FA for administration users stays in [shopware6-two-factor-auth](https://github.com/tinect/shopware6-two-factor-auth).
 
 ### Codes by e-mail
