@@ -2,3 +2,7 @@
 passkey:
     resource: ../../Passkey/Controller
     type: attribute
+
+oauth:
+    resource: ../../OAuth/Controller
+    type: attribute

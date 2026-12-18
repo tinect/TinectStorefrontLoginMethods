@@ -1,3 +1,7 @@
+includes:
+    # mixed handling of the OAuth code from TinectOAuth2StorefrontLogin, which had no PHPStan config
+    - phpstan-baseline.neon
+
 parameters:
     level: max
     paths:

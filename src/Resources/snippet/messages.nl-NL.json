@@ -95,6 +95,47 @@
         }
     },
     "error": {
-        "TINECT_PASSKEYS_PASSWORD_LOGIN_DISABLED": "Het e-mailadres kan niet worden gewijzigd zolang inloggen met wachtwoord is uitgeschakeld. Schakel inloggen met wachtwoord eerst weer in bij \"Passkeys\"."
+        "TINECT_PASSKEYS_PASSWORD_LOGIN_DISABLED": "Het e-mailadres kan niet worden gewijzigd zolang inloggen met wachtwoord is uitgeschakeld. Schakel inloggen met wachtwoord eerst weer in bij \"Passkeys\".",
+        "TINECT_OAUTH_ENFORCED_EMAIL_DOMAIN": "U kunt dit e-mailadres hier niet gebruiken. Meld u aan via het aanmeldformulier of neem contact op met de winkeleigenaar."
+    },
+    "tinect-oauth": {
+        "login": {
+            "orLoginWith": "of doorgaan met",
+            "loginWith": "Aanmelden met %provider%"
+        },
+        "connect": {
+            "title": "Gekoppelde accounts",
+            "connect": "Koppelen met %provider%",
+            "disconnect": "Ontkoppelen",
+            "statusConnected": "Gekoppeld",
+            "statusNotConnected": "Niet gekoppeld",
+            "success": "Account succesvol gekoppeld met %provider%.",
+            "disconnectConfirmTitle": "Account ontkoppelen",
+            "disconnectConfirmText": "Weet u zeker dat u %provider% van uw account wilt ontkoppelen?",
+            "disconnectConfirmCancel": "Annuleren"
+        },
+        "disconnect": {
+            "success": "Account succesvol ontkoppeld van %provider%."
+        },
+        "resetPassword": {
+            "useOAuth": "Uw account gebruikt geen wachtwoord om in te loggen. Gebruik de knop hieronder om toegang te krijgen tot uw account."
+        },
+        "error": {
+            "emailConfirmationRequired": "Bevestig uw e-mailadres via de link in uw inbox en meld u daarna opnieuw aan.",
+            "emailAlreadyRegistered": "U heeft al een account met dit e-mailadres. Meld u aan met uw wachtwoord en koppel uw account in uw profiel.",
+            "clientNotFound": "Deze inlogprovider is niet beschikbaar.",
+            "providerNotConfigured": "Deze inlogprovider is niet correct geconfigureerd. Neem contact op met de klantenservice.",
+            "invalidState": "Er is iets misgegaan. Probeer opnieuw in te loggen.",
+            "providerError": "De inlogprovider heeft een fout geretourneerd: %error%",
+            "missingCode": "Aanmelden mislukt. Probeer het opnieuw.",
+            "loginFailed": "Aanmelden mislukt. Probeer het opnieuw of kies een andere aanmeldmethode. Als het probleem aanhoudt, neem dan gerust contact op met onze klantenservice.",
+            "noAccountFound": "Er is geen passend account gevonden voor uw %provider%-login. Registreer u eerst om verder te gaan.",
+            "accountAlreadyConnected": "Dit provideraccount is al gekoppeld aan een andere klant.",
+            "loginRequired": "Log in voordat u een account koppelt.",
+            "connectFailed": "Kan het account niet koppelen. Probeer het opnieuw.",
+            "disconnectFailed": "Kan het account niet ontkoppelen. Probeer het opnieuw.",
+            "emailMismatch": "Het e-mailadres van de provider komt niet overeen met uw account-e-mailadres. Als uw e-mailadres is gewijzigd, neem dan contact op met de winkeleigenaar.",
+            "enforcedProvider": "Deze aanmeldmethode is niet beschikbaar voor uw e-mailadres. Voer uw e-mailadres in het aanmeldformulier in, dan sturen wij u automatisch door naar de juiste aanmeldpagina."
+        }
     }
 }

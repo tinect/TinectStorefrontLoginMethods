@@ -95,6 +95,47 @@
         }
     },
     "error": {
-        "TINECT_PASSKEYS_PASSWORD_LOGIN_DISABLED": "The e-mail address can not be changed while the password login is disabled. Please enable the password login in the \"Passkeys\" section first."
+        "TINECT_PASSKEYS_PASSWORD_LOGIN_DISABLED": "The e-mail address can not be changed while the password login is disabled. Please enable the password login in the \"Passkeys\" section first.",
+        "TINECT_OAUTH_ENFORCED_EMAIL_DOMAIN": "You cannot use this email address here. Please sign in using the login form or contact the shop owner."
+    },
+    "tinect-oauth": {
+        "login": {
+            "orLoginWith": "or continue with",
+            "loginWith": "Log in with %provider%"
+        },
+        "connect": {
+            "title": "Connected accounts",
+            "connect": "Connect with %provider%",
+            "disconnect": "Disconnect",
+            "statusConnected": "Connected",
+            "statusNotConnected": "Not connected",
+            "success": "Account connected successfully with %provider%.",
+            "disconnectConfirmTitle": "Disconnect account",
+            "disconnectConfirmText": "Do you really want to disconnect %provider% from your account?",
+            "disconnectConfirmCancel": "Cancel"
+        },
+        "disconnect": {
+            "success": "Account disconnected successfully from %provider%."
+        },
+        "resetPassword": {
+            "useOAuth": "Your account does not use a password for signing in. Please use the button below to access your account."
+        },
+        "error": {
+            "emailConfirmationRequired": "Please confirm your email address using the link in your inbox, then sign in again.",
+            "emailAlreadyRegistered": "You already have an account with this email address. Please sign in with your password and connect your account in your profile.",
+            "clientNotFound": "This login provider is not available.",
+            "providerNotConfigured": "This login provider is not configured correctly. Please contact support.",
+            "invalidState": "Something went wrong. Please try logging in again.",
+            "providerError": "The login provider returned an error: %error%",
+            "missingCode": "Login failed. Please try again.",
+            "loginFailed": "Login failed. Please try again or use a different login method. If the problem persists, feel free to contact our support team.",
+            "noAccountFound": "No matching account was found for your %provider% login. Please register first to continue.",
+            "accountAlreadyConnected": "This provider account is already linked to a different customer.",
+            "loginRequired": "Please log in before connecting an account.",
+            "connectFailed": "Could not connect the account. Please try again.",
+            "disconnectFailed": "Could not disconnect the account. Please try again.",
+            "emailMismatch": "The email address from the provider does not match your account email. If your email address has changed, please contact the shop owner.",
+            "enforcedProvider": "This sign-in option is not available for your email address. Please enter your email address in the login form and we will take you to the right sign-in page automatically."
+        }
     }
 }

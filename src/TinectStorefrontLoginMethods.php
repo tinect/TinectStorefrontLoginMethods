@@ -16,6 +16,8 @@ class TinectStorefrontLoginMethods extends Plugin
     private const TABLES = [
         'tinect_login_passkey',
         'tinect_login_customer_setting',
+        'tinect_login_oauth_customer_key',
+        'tinect_login_oauth_client',
     ];
 
     public function executeComposerCommands(): bool

@@ -3,6 +3,16 @@ services:
     _defaults:
         autowire: true
         autoconfigure: true
+        bind:
+            Symfony\Contracts\HttpClient\HttpClientInterface $httpClient: '@http_client'
+            Shopware\Core\Framework\DataAbstractionLayer\EntityRepository $clientsRepository: '@tinect_login_oauth_client.repository'
+            Shopware\Core\Framework\DataAbstractionLayer\EntityRepository $customerRepository: '@customer.repository'
+            Shopware\Core\Checkout\Customer\SalesChannel\AbstractRegisterRoute $registerRoute: '@Shopware\Core\Checkout\Customer\SalesChannel\RegisterRoute'
+
+    _instanceof:
+        Tinect\StorefrontLoginMethods\OAuth\Contract\ClientProviderContract:
+            tags:
+                - 'tinect_login.oauth.client_provider'
 
     Tinect\StorefrontLoginMethods\:
         resource: ../../
@@ -11,4 +21,18 @@ services:
             - ../../Resources/
             - ../../Login/Mail/
             - ../../Passkey/Mail/
+            - ../../OAuth/Database/*Collection.php
+            - ../../OAuth/Database/*Entity.php
             - ../../TinectStorefrontLoginMethods.php
+
+    Tinect\StorefrontLoginMethods\OAuth\Contract\ClientProviderRepositoryContract:
+        arguments:
+            - !tagged_iterator tinect_login.oauth.client_provider
+
+    Tinect\StorefrontLoginMethods\OAuth\Database\OAuthClientEntity:
+        tags:
+            - name: shopware.entity
+
+    Tinect\StorefrontLoginMethods\OAuth\Database\OAuthCustomerKeyEntity:
+        tags:
+            - name: shopware.entity

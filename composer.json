@@ -9,6 +9,11 @@
             "Tinect\\StorefrontLoginMethods\\": "src/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Tinect\\StorefrontLoginMethods\\Tests\\": "tests/"
+        }
+    },
     "extra": {
         "shopware-plugin-class": "Tinect\\StorefrontLoginMethods\\TinectStorefrontLoginMethods",
         "plugin-icon": "src/Resources/config/plugin.png",

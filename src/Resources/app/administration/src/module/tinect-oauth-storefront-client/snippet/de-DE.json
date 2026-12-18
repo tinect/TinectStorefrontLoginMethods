@@ -1,0 +1,87 @@
+{
+    "tinect-oauth-storefront-client": {
+        "title": "OAuth Storefront Login",
+        "list": {
+            "title": "OAuth Clients",
+            "buttonCreate": "OAuth Client erstellen",
+            "buttonConnections": "Verbindungen anzeigen",
+            "columnName": "Name",
+            "columnProvider": "Anbieter",
+            "columnActive": "Aktiv",
+            "emptyState": "Keine OAuth Clients gefunden"
+        },
+        "create": {
+            "title": "OAuth Client erstellen",
+            "labelName": "Name",
+            "labelProvider": "Anbieter",
+            "placeholderProvider": "Anbieter auswählen...",
+            "buttonSave": "Erstellen",
+            "buttonCancel": "Abbrechen"
+        },
+        "edit": {
+            "labelPrompt": "Anmeldeaufforderung",
+            "labelPromptHelp": "Optionale, durch Leerzeichen getrennte Aufforderungen des Anmeldedienstes, zum Beispiel select_account. Ein leeres Feld verwendet das Standardverhalten. Fordern Sie eine Zustimmung nur bei Bedarf an.",
+            "title": "OAuth Client bearbeiten",
+            "cardTitleBase": "Allgemeine Einstellungen",
+            "cardTitleProviderSettings": "Anbieter-Einstellungen",
+            "labelName": "Name",
+            "labelActive": "Aktiv",
+            "labelConnectOnly": "Nur verbinden (keine neuen Konten)",
+            "labelConnectOnlyHelp": "Wenn aktiviert, erstellt keine neuen Kundenkonten. Er kann nur verwendet werden, um ein bestehendes Konto zu verknüpfen.",
+            "labelTrustEmail": "E-Mail-Verifizierung bei Anmeldung erforderlich",
+            "labelTrustEmailHelp": "Wenn aktiviert, ist eine schlüsselbasierte Anmeldung nur erfolgreich, wenn die E-Mail-Adresse des Anbieters auch mit dem verknüpften Kundenkonto übereinstimmt. Dies verhindert den Zugriff, wenn ein OAuth-Schlüssel von einer anderen Person mit einer anderen E-Mail-Adresse verwendet wird. Außerdem nützlich, wenn der Shop-Betreiber die Kontrolle über die verwendeten E-Mail-Adressen behalten möchte und sicherstellen will, dass Kunden die E-Mail-Richtlinien nicht durch OAuth-Login umgehen können.",
+            "labelUpdateEmailOnLogin": "E-Mail-Adresse bei jeder Anmeldung aktualisieren",
+            "labelUpdateEmailOnLoginHelp": "Wenn aktiviert, wird die E-Mail-Adresse des Kunden in Shopware bei jeder Anmeldung auf die vom Anbieter zurückgegebene E-Mail-Adresse aktualisiert. Nützlich, wenn der Anbieter (z. B. unternehmensweites SSO) die maßgebliche Quelle für E-Mail-Adressen ist.",
+            "labelDisablePasswordLogin": "Passwort-Anmeldung deaktivieren",
+            "labelDisablePasswordLoginHelp": "Wenn aktiviert, können Kunden, die ihr Konto mit diesem Anbieter verknüpft haben, sich nicht mehr per E-Mail-Adresse und Passwort anmelden. Sie müssen diesen OAuth-Anbieter zur Anmeldung verwenden. Standardmäßig aktiviert.",
+            "labelHideLoginButton": "Login-Button ausblenden",
+            "labelHideLoginButtonHelp": "Wenn aktiviert, wird der Login-Button für diesen Anbieter auf der Storefront-Anmeldeseite nicht angezeigt. Der Anbieter kann weiterhin verwendet werden, um Konten über das Kundenprofil zu verknüpfen.",
+            "labelEnforcedEmailDomains": "E-Mail-Domains erzwingen",
+            "labelEnforcedEmailDomainsHelp": "Kunden mit einer E-Mail-Adresse dieser Domains (z. B. firma.de, ohne Subdomains) müssen sich über diesen Anbieter anmelden. Passwort-Anmeldung, Registrierung und „Passwort vergessen“ leiten automatisch zum Anbieter weiter, andere Anbieter werden abgelehnt und das Passwort wird bei jeder Anmeldung über diesen Anbieter durch ein zufälliges ersetzt.",
+            "placeholderEnforcedEmailDomains": "Domain eingeben und Enter drücken",
+            "buttonSave": "Speichern",
+            "buttonBack": "Zurück zur Liste",
+            "buttonDelete": "Löschen",
+            "deleteConfirmText": "Sind Sie sicher, dass Sie diesen OAuth-Client löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden."
+        },
+        "provider": {
+            "github": "GitHub",
+            "open_id_connect": "OpenID Connect",
+            "microsoft_entra": "Microsoft Entra ID",
+            "google_mail": "Google Mail"
+        },
+        "connections": {
+            "settingsLabel": "OAuth-Verbindungen",
+            "title": "OAuth-Verbindungen",
+            "buttonBack": "Zurück zu den Clients",
+            "buttonRefresh": "Aktualisieren",
+            "columnCustomerNumber": "Kundennr.",
+            "columnCustomer": "Kunde",
+            "columnClient": "Anbietername",
+            "columnProvider": "Anbietertyp",
+            "columnConnectedSince": "Verknüpft seit",
+            "actionDisconnect": "Verbindung trennen",
+            "emptyState": "Keine OAuth-Verbindungen gefunden",
+            "deleteConfirmText": "Soll diese OAuth-Verbindung wirklich getrennt werden?",
+            "deleteSuccess": "Verbindung erfolgreich getrennt.",
+            "deleteError": "Fehler beim Trennen der Verbindung."
+        },
+        "customerDetail": {
+            "cardTitle": "Verknüpfte OAuth-Anbieter",
+            "columnName": "Anbietername",
+            "columnProvider": "Anbietertyp",
+            "columnConnectedSince": "Verknüpft seit",
+            "actionDisconnect": "Verbindung trennen",
+            "emptyState": "Keine OAuth-Anbieter verknüpft",
+            "disconnectConfirmText": "Soll dieser OAuth-Anbieter wirklich vom Kundenkonto getrennt werden?",
+            "disconnectSuccess": "OAuth-Anbieter erfolgreich getrennt.",
+            "disconnectError": "Fehler beim Trennen des OAuth-Anbieters."
+        },
+        "notification": {
+            "saveSuccess": "OAuth Client erfolgreich gespeichert.",
+            "saveError": "Fehler beim Speichern des OAuth Clients.",
+            "deleteSuccess": "OAuth Client erfolgreich gelöscht.",
+            "deleteError": "Fehler beim Löschen des OAuth Clients."
+        }
+    }
+}

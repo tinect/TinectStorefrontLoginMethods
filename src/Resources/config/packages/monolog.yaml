@@ -1,0 +1,11 @@
+monolog:
+    channels:
+        - 'tinect-storefront-login-methods'
+    handlers:
+        tinect_storefront_login_methods:
+            type: rotating_file
+            path: '%kernel.logs_dir%/tinect_storefront_login_methods.log'
+            level: info
+            max_files: 14
+            channels:
+                - 'tinect-storefront-login-methods'

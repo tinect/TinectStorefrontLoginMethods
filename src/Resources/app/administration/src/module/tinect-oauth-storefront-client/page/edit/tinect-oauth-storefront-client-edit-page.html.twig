@@ -1,0 +1,156 @@
+{% block tinect_login_oauth_client_edit_page %}
+<sw-page class="tinect-oauth-storefront-client-edit-page">
+    {% block tinect_login_oauth_client_edit_smart_bar_header %}
+    <template #smart-bar-header>
+        <h2>
+            <template v-if="isCreateMode">
+                {{ $tc('tinect-oauth-storefront-client.create.title') }}
+            </template>
+
+            <template v-else>
+                {{ $tc('tinect-oauth-storefront-client.edit.title') }}
+                -
+                {{ client?.name }}
+            </template>
+        </h2>
+    </template>
+    {% endblock %}
+
+    {% block tinect_login_oauth_client_edit_smart_bar_actions %}
+    <template #smart-bar-actions>
+        <sw-button-process
+            v-if="!isCreateMode && acl.can('tinect_login_oauth_client.editor')"
+            class="sw-settings-login-registration__save-action"
+            :is-loading="isLoading"
+            :process-success="isSaveSuccessful"
+            variant="primary"
+            @click="onSave"
+        >
+            {{ $tc('tinect-oauth-storefront-client.edit.buttonSave') }}
+        </sw-button-process>
+        <sw-button
+            v-else-if="isCreateMode && acl.can('tinect_login_oauth_client.creator')"
+            variant="primary"
+            :is-loading="isLoading"
+            :disabled="!client || !client.name || !client.provider"
+            @click="onSave"
+        >
+            {{ $tc('tinect-oauth-storefront-client.create.buttonSave') }}
+        </sw-button>
+    </template>
+    {% endblock %}
+
+    {% block tinect_login_oauth_client_edit_content %}
+    <template #content>
+        <sw-card-view v-if="client">
+            {% block tinect_login_oauth_client_edit_card_base %}
+            <sw-card
+                :title="$tc('tinect-oauth-storefront-client.edit.cardTitleBase')"
+                :is-loading="isLoading"
+            >
+                <sw-container
+                    columns="repeat(auto-fit, minmax(250px, 1fr))"
+                    gap="0px 30px"
+                >
+                    <sw-text-field
+                        v-model:value="client.name"
+                        :label="$tc('tinect-oauth-storefront-client.edit.labelName')"
+                        :placeholder="$tc('tinect-oauth-storefront-client.edit.labelName')"
+                        :disabled="!acl.can('tinect_login_oauth_client.editor')"
+                        required
+                    ></sw-text-field>
+                    <sw-single-select
+                        v-model:value="client.provider"
+                        :options="providerOptions"
+                        :label="$tc('tinect-oauth-storefront-client.create.labelProvider')"
+                        :placeholder="$tc('tinect-oauth-storefront-client.create.placeholderProvider')"
+                        :disabled="!acl.can('tinect_login_oauth_client.editor')"
+                        required
+                    ></sw-single-select>
+                    <sw-switch-field
+                        v-model:value="client.active"
+                        :label="$tc('tinect-oauth-storefront-client.edit.labelActive')"
+                        :disabled="!acl.can('tinect_login_oauth_client.editor')"
+                    ></sw-switch-field>
+                    <sw-switch-field
+                        v-model:value="client.connectOnly"
+                        :label="$tc('tinect-oauth-storefront-client.edit.labelConnectOnly')"
+                        :help-text="$tc('tinect-oauth-storefront-client.edit.labelConnectOnlyHelp')"
+                        :disabled="!acl.can('tinect_login_oauth_client.editor')"
+                    ></sw-switch-field>
+                    <sw-switch-field
+                        v-model:value="client.trustEmail"
+                        :label="$tc('tinect-oauth-storefront-client.edit.labelTrustEmail')"
+                        :help-text="$tc('tinect-oauth-storefront-client.edit.labelTrustEmailHelp')"
+                        :disabled="!acl.can('tinect_login_oauth_client.editor')"
+                    ></sw-switch-field>
+                    <sw-switch-field
+                        v-model:value="client.updateEmailOnLogin"
+                        :disabled="client.trustEmail || !acl.can('tinect_login_oauth_client.editor')"
+                        :label="$tc('tinect-oauth-storefront-client.edit.labelUpdateEmailOnLogin')"
+                        :help-text="$tc('tinect-oauth-storefront-client.edit.labelUpdateEmailOnLoginHelp')"
+                    ></sw-switch-field>
+                    <sw-switch-field
+                        v-model:value="client.disablePasswordLogin"
+                        :label="$tc('tinect-oauth-storefront-client.edit.labelDisablePasswordLogin')"
+                        :help-text="$tc('tinect-oauth-storefront-client.edit.labelDisablePasswordLoginHelp')"
+                        :disabled="!acl.can('tinect_login_oauth_client.editor')"
+                    ></sw-switch-field>
+                    <sw-switch-field
+                        v-model:value="client.hideLoginButton"
+                        :label="$tc('tinect-oauth-storefront-client.edit.labelHideLoginButton')"
+                        :help-text="$tc('tinect-oauth-storefront-client.edit.labelHideLoginButtonHelp')"
+                        :disabled="!acl.can('tinect_login_oauth_client.editor')"
+                    ></sw-switch-field>
+                </sw-container>
+                <sw-multi-tag-select
+                    v-model:value="client.enforcedEmailDomains"
+                    :label="$tc('tinect-oauth-storefront-client.edit.labelEnforcedEmailDomains')"
+                    :help-text="$tc('tinect-oauth-storefront-client.edit.labelEnforcedEmailDomainsHelp')"
+                    :placeholder="$tc('tinect-oauth-storefront-client.edit.placeholderEnforcedEmailDomains')"
+                    :validate="validateEmailDomain"
+                    :disabled="!acl.can('tinect_login_oauth_client.editor')"
+                ></sw-multi-tag-select>
+            </sw-card>
+            {% endblock %}
+
+            {% block tinect_login_oauth_client_edit_card_provider %}
+            <sw-card
+                v-if="providerSettingsComponent"
+                :title="$tc('tinect-oauth-storefront-client.edit.cardTitleProviderSettings')"
+                :is-loading="isLoading"
+            >
+                <component
+                    :is="providerSettingsComponent"
+                    :item="client"
+                ></component>
+            </sw-card>
+            {% endblock %}
+
+            {% block tinect_login_oauth_client_edit_card_danger %}
+            <sw-card
+                v-if="!isCreateMode && acl.can('tinect_login_oauth_client.deleter')"
+                title="Danger Zone"
+            >
+                <sw-button
+                    variant="danger"
+                    @click="showDeleteModal = true"
+                    :is-loading="isLoading"
+                >
+                    {{ $tc('tinect-oauth-storefront-client.edit.buttonDelete') }}
+                </sw-button>
+                <sw-confirm-modal
+                    v-if="showDeleteModal"
+                    type="delete"
+                    :text="$tc('tinect-oauth-storefront-client.edit.deleteConfirmText')"
+                    @confirm="onDelete"
+                    @cancel="showDeleteModal = false"
+                    @close="showDeleteModal = false"
+                ></sw-confirm-modal>
+            </sw-card>
+            {% endblock %}
+        </sw-card-view>
+    </template>
+    {% endblock %}
+</sw-page>
+{% endblock %}

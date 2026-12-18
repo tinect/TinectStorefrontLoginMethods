@@ -95,6 +95,47 @@
         }
     },
     "error": {
-        "TINECT_PASSKEYS_PASSWORD_LOGIN_DISABLED": "L’adresse e-mail ne peut pas être modifiée tant que la connexion par mot de passe est désactivée. Veuillez d’abord réactiver la connexion par mot de passe dans la section « Clés d’accès »."
+        "TINECT_PASSKEYS_PASSWORD_LOGIN_DISABLED": "L’adresse e-mail ne peut pas être modifiée tant que la connexion par mot de passe est désactivée. Veuillez d’abord réactiver la connexion par mot de passe dans la section « Clés d’accès ».",
+        "TINECT_OAUTH_ENFORCED_EMAIL_DOMAIN": "Vous ne pouvez pas utiliser cette adresse e-mail ici. Veuillez vous connecter via le formulaire de connexion ou contacter le responsable de la boutique."
+    },
+    "tinect-oauth": {
+        "login": {
+            "orLoginWith": "ou continuer avec",
+            "loginWith": "Se connecter avec %provider%"
+        },
+        "connect": {
+            "title": "Comptes connectés",
+            "connect": "Connecter avec %provider%",
+            "disconnect": "Déconnecter",
+            "statusConnected": "Connecté",
+            "statusNotConnected": "Non connecté",
+            "success": "Compte connecté avec succès à %provider%.",
+            "disconnectConfirmTitle": "Déconnecter le compte",
+            "disconnectConfirmText": "Voulez-vous vraiment déconnecter %provider% de votre compte ?",
+            "disconnectConfirmCancel": "Annuler"
+        },
+        "disconnect": {
+            "success": "Compte déconnecté avec succès de %provider%."
+        },
+        "resetPassword": {
+            "useOAuth": "Votre compte n'utilise pas de mot de passe pour se connecter. Veuillez utiliser le bouton ci-dessous pour accéder à votre compte."
+        },
+        "error": {
+            "emailConfirmationRequired": "Veuillez confirmer votre adresse e-mail avec le lien reçu dans votre boîte de réception, puis vous reconnecter.",
+            "emailAlreadyRegistered": "Vous avez déjà un compte avec cette adresse e-mail. Veuillez vous connecter avec votre mot de passe et associer votre compte dans votre profil.",
+            "clientNotFound": "Ce fournisseur de connexion n'est pas disponible.",
+            "providerNotConfigured": "Ce fournisseur de connexion n'est pas configuré correctement. Veuillez contacter le support.",
+            "invalidState": "Une erreur s'est produite. Veuillez réessayer de vous connecter.",
+            "providerError": "Le fournisseur de connexion a renvoyé une erreur : %error%",
+            "missingCode": "La connexion a échoué. Veuillez réessayer.",
+            "loginFailed": "La connexion a échoué. Veuillez réessayer ou utiliser une autre méthode de connexion. Si le problème persiste, n'hésitez pas à contacter notre service d'assistance.",
+            "noAccountFound": "Aucun compte correspondant à votre connexion %provider% n’a été trouvé. Veuillez d’abord vous inscrire pour continuer.",
+            "accountAlreadyConnected": "Ce compte fournisseur est déjà lié à un autre client.",
+            "loginRequired": "Veuillez vous connecter avant d'associer un compte.",
+            "connectFailed": "Impossible de connecter le compte. Veuillez réessayer.",
+            "disconnectFailed": "Impossible de déconnecter le compte. Veuillez réessayer.",
+            "emailMismatch": "L'adresse e-mail du fournisseur ne correspond pas à l'e-mail de votre compte. Si votre adresse e-mail a changé, veuillez contacter le responsable de la boutique.",
+            "enforcedProvider": "Ce mode de connexion n'est pas disponible pour votre adresse e-mail. Veuillez saisir votre adresse e-mail dans le formulaire de connexion, nous vous redirigerons automatiquement vers la bonne page de connexion."
+        }
     }
 }

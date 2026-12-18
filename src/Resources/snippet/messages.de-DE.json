@@ -95,6 +95,47 @@
         }
     },
     "error": {
-        "TINECT_PASSKEYS_PASSWORD_LOGIN_DISABLED": "Solange die Anmeldung per Passwort deaktiviert ist, kann die E-Mail-Adresse nicht geändert werden. Aktivieren Sie die Anmeldung per Passwort zuerst im Bereich „Passkeys“ wieder."
+        "TINECT_PASSKEYS_PASSWORD_LOGIN_DISABLED": "Solange die Anmeldung per Passwort deaktiviert ist, kann die E-Mail-Adresse nicht geändert werden. Aktivieren Sie die Anmeldung per Passwort zuerst im Bereich „Passkeys“ wieder.",
+        "TINECT_OAUTH_ENFORCED_EMAIL_DOMAIN": "Diese E-Mail-Adresse können Sie hier nicht verwenden. Bitte melden Sie sich über das Anmeldeformular an oder wenden Sie sich an den Shop-Betreiber."
+    },
+    "tinect-oauth": {
+        "login": {
+            "orLoginWith": "oder weiter mit",
+            "loginWith": "Anmelden mit %provider%"
+        },
+        "connect": {
+            "title": "Verbundene Konten",
+            "connect": "Mit %provider% verbinden",
+            "disconnect": "Verbindung trennen",
+            "statusConnected": "Verbunden",
+            "statusNotConnected": "Nicht verbunden",
+            "success": "Konto erfolgreich mit %provider% verbunden.",
+            "disconnectConfirmTitle": "Verbindung trennen",
+            "disconnectConfirmText": "Möchten Sie %provider% wirklich von Ihrem Konto trennen?",
+            "disconnectConfirmCancel": "Abbrechen"
+        },
+        "disconnect": {
+            "success": "Verbindung mit %provider% erfolgreich getrennt."
+        },
+        "resetPassword": {
+            "useOAuth": "Für Ihr Konto ist keine Passwort-Anmeldung eingerichtet. Bitte nutzen Sie die Schaltfläche unten, um sich anzumelden."
+        },
+        "error": {
+            "emailConfirmationRequired": "Bitte bestätigen Sie Ihre E-Mail-Adresse über den Link in Ihrem Posteingang und melden Sie sich anschließend erneut an.",
+            "emailAlreadyRegistered": "Sie haben bereits ein Konto mit dieser E-Mail-Adresse. Bitte melden Sie sich mit Ihrem Passwort an und verknüpfen Sie Ihr Konto in Ihrem Profil.",
+            "clientNotFound": "Dieser Login-Anbieter ist nicht verfügbar.",
+            "providerNotConfigured": "Dieser Login-Anbieter ist nicht korrekt konfiguriert. Bitte den Support kontaktieren.",
+            "invalidState": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie sich erneut anzumelden.",
+            "providerError": "Der Login-Anbieter hat einen Fehler zurückgegeben: %error%",
+            "missingCode": "Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+            "loginFailed": "Die Anmeldung ist leider fehlgeschlagen. Bitte versuchen Sie es erneut oder nutzen Sie eine andere Anmeldemethode. Falls das Problem weiterhin besteht, wenden Sie sich bitte an unseren Support.",
+            "noAccountFound": "Es konnte bei uns kein passender Account zu Ihrem %provider%-Login gefunden werden. Bitte registrieren Sie sich zuerst, um fortzufahren.",
+            "accountAlreadyConnected": "Dieses Anbieter-Konto ist bereits mit einem anderen Kundenkonto verknüpft.",
+            "loginRequired": "Bitte melden Sie sich zuerst an, bevor Sie ein Konto verknüpfen.",
+            "connectFailed": "Das Konto konnte nicht verknüpft werden. Bitte versuchen Sie es erneut.",
+            "disconnectFailed": "Die Verbindung konnte nicht getrennt werden. Bitte versuchen Sie es erneut.",
+            "emailMismatch": "Die E-Mail-Adresse des Anbieters stimmt nicht mit der Konto-E-Mail überein. Falls sich Ihre E-Mail-Adresse geändert hat, wenden Sie sich bitte an den Shop-Betreiber.",
+            "enforcedProvider": "Diese Anmeldemethode steht für Ihre E-Mail-Adresse nicht zur Verfügung. Bitte geben Sie Ihre E-Mail-Adresse im Anmeldeformular ein, dann leiten wir Sie automatisch zur passenden Anmeldung weiter."
+        }
     }
 }
