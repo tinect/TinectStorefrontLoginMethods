@@ -6,7 +6,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Checkout\Customer\CustomerEntity;
 use Shopware\Core\Checkout\Customer\Event\CustomerLoginEvent;
-use Shopware\Core\PlatformRequest;
 use Shopware\Core\SalesChannelRequest;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Core\Test\Stub\SystemConfigService\StaticSystemConfigService;
@@ -122,7 +121,7 @@ final class CustomerLoginSubscriberTest extends TestCase
 
         $request = new Request(cookies: [$session->getName() => $session->getId()]);
         if ($contextSource !== null) {
-            $request->headers->set(PlatformRequest::HEADER_CONTEXT_SOURCE, $contextSource);
+            $request->headers->set('sw-context-source', $contextSource);
         }
         $request->setSession($session);
 

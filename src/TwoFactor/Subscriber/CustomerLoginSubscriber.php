@@ -6,7 +6,6 @@ namespace Tinect\StorefrontLoginMethods\TwoFactor\Subscriber;
 
 use Shopware\Core\Checkout\Customer\Event\CustomerLoginEvent;
 use Shopware\Core\Checkout\Customer\Event\CustomerRegisterEvent;
-use Shopware\Core\PlatformRequest;
 use Shopware\Core\SalesChannelRequest;
 use Shopware\Storefront\Framework\Routing\RequestTransformer;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
@@ -42,6 +41,11 @@ readonly class CustomerLoginSubscriber implements EventSubscriberInterface
     ];
 
     private const REGISTERED_ATTRIBUTE = 'tinect2faRegistered';
+
+    /**
+     * PlatformRequest::HEADER_CONTEXT_SOURCE, which older Shopware versions do not have
+     */
+    private const HEADER_CONTEXT_SOURCE = 'sw-context-source';
 
     /**
      * Value of the sw-context-source header, see Shopware\Core\Framework\Routing\SessionContextTokenAccessor (internal)
@@ -190,7 +194,7 @@ readonly class CustomerLoginSubscriber implements EventSubscriberInterface
     private static function isSessionBoundStoreApiRequest(Request $request): bool
     {
         return !$request->attributes->get(SalesChannelRequest::ATTRIBUTE_IS_SALES_CHANNEL_REQUEST)
-            && $request->headers->get(PlatformRequest::HEADER_CONTEXT_SOURCE) === self::CONTEXT_SOURCE_SESSION
+            && $request->headers->get(self::HEADER_CONTEXT_SOURCE) === self::CONTEXT_SOURCE_SESSION
             && $request->hasPreviousSession();
     }
 
