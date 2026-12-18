@@ -32,6 +32,9 @@ export default class TinectPasskeyLoginPlugin extends window.PluginBaseClass {
         /** Selector for the error message container */
         errorSelector: '.tinect-passkey-login-error',
 
+        /** Selector for the "or log in with" divider, shown together with the passkey login */
+        dividerSelector: '[data-tinect-login-divider]',
+
         /** Class to toggle visibility (display: none) */
         invisibleClass: 'd-none',
     };
@@ -47,6 +50,9 @@ export default class TinectPasskeyLoginPlugin extends window.PluginBaseClass {
         this._conditionalAbortController = null;
 
         this.el.classList.remove(this.options.invisibleClass);
+        this._form
+            ?.querySelector(this.options.dividerSelector)
+            ?.classList.remove(this.options.invisibleClass);
         this._button.addEventListener('click', this._onButtonClick.bind(this));
 
         this._startConditionalLogin();

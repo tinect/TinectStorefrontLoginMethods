@@ -3,6 +3,18 @@
 {% block component_account_login_submit %}
     {{ parent() }}
 
+    {% set oauthClients = tinect_oauth_clients(context.context) %}
+
+    {% block component_account_login_methods_divider %}
+        {# shown for the social login buttons; without them the passkey login shows it, if the browser supports passkeys #}
+        <div class="tinect-oauth-divider my-3{% if oauthClients is empty %} d-none{% endif %}"
+             data-tinect-login-divider="true">
+            <div class="tinect-oauth-divider-inner">
+                <span class="tinect-oauth-divider-text">{{ 'tinect-oauth.login.orLoginWith'|trans|sw_sanitize }}</span>
+            </div>
+        </div>
+    {% endblock %}
+
     {% block component_account_login_passkey %}
         {% set tinectPasskeyLoginOptions = {
             optionsUrl: path('frontend.tinect-passkeys.login.options'),
@@ -12,7 +24,7 @@
             conditional: not (page.extensions.tinectPasskeysLogin.skipConditional ?? false),
         } %}
 
-        <div class="tinect-passkey-login mt-3 d-none"
+        <div class="tinect-passkey-login d-grid mb-2 d-none"
              data-tinect-passkey-login="true"
              data-tinect-passkey-login-options="{{ tinectPasskeyLoginOptions|json_encode }}">
             {% block component_account_login_passkey_button %}
@@ -29,15 +41,7 @@
     {% endblock %}
 
     {% block component_account_login_oauth %}
-        {% set oauthClients = tinect_oauth_clients(context.context) %}
-
         {% if oauthClients|length > 0 %}
-            <div class="tinect-oauth-divider my-3">
-                <div class="tinect-oauth-divider-inner">
-                    <span class="tinect-oauth-divider-text">{{ 'tinect-oauth.login.orLoginWith'|trans|sw_sanitize }}</span>
-                </div>
-            </div>
-
             <div class="tinect-oauth-providers d-grid gap-2">
                 {% for client in oauthClients %}
                     <a href="{{ path('widgets.tinect.oauth.redirect', { clientId: client.id, redirectTo, redirectParameters  }) }}"
