@@ -58,3 +58,49 @@
         display: block;
     }
 }
+
+.tinect-2fa-verification-code {
+    text-align: center;
+    letter-spacing: 0.3em;
+    font-variant-numeric: tabular-nums;
+}
+
+.tinect-2fa-verification-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: $spacer * 0.5;
+    margin-top: $spacer * 1.5;
+    padding-top: $spacer;
+    border-top: 1px solid $border-color;
+}
+
+// button (resend, submits the form) and link (cancel) look and align the same
+.tinect-2fa-verification-link {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    line-height: inherit;
+    color: $link-color;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        color: $link-hover-color;
+    }
+
+    &--secondary {
+        margin-left: auto;
+        color: $text-muted;
+
+        &:hover,
+        &:focus-visible {
+            color: $body-color;
+        }
+    }
+}

@@ -135,7 +135,8 @@ class StorefrontTwoFactorAuthController extends StorefrontController
 
     private function verifyCode(string $method, Request $request, CustomerEntity $customer): bool
     {
-        $code = $request->request->getString('otpCode');
+        // authenticator apps show the code as "123 456"
+        $code = preg_replace('/\s+/', '', $request->request->getString('otpCode')) ?? '';
 
         if ($method === CustomerMethodResolver::METHOD_EMAIL) {
             return $this->emailCodeService->verify($request->getSession(), $customer->getId(), $code);
