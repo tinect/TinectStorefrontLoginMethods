@@ -1,0 +1,11 @@
+{
+  "main.js": {
+    "file": "js/tinect-storefront-login-methods-IDX7QJCA.js",
+    "name": "tinect-storefront-login-methods",
+    "src": "main.js",
+    "isEntry": true,
+    "css": [
+      "css/tinect-storefront-login-methods-UE6ZUSCJ.css"
+    ]
+  }
+}

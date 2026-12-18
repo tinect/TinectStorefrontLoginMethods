@@ -1,0 +1,25 @@
+{
+  "base": "/bundles/tinectstorefrontloginmethods/administration/",
+  "entryPoints": {
+    "tinect-storefront-login-methods": {
+      "css": [
+        "/bundles/tinectstorefrontloginmethods/administration/css/tinect-storefront-login-methods-UE6ZUSCJ.css"
+      ],
+      "dynamic": [],
+      "js": [
+        "/bundles/tinectstorefrontloginmethods/administration/js/tinect-storefront-login-methods-IDX7QJCA.js"
+      ],
+      "legacy": false,
+      "preload": []
+    }
+  },
+  "legacy": false,
+  "metadatas": {},
+  "version": [
+    "7.0.4",
+    7,
+    0,
+    4
+  ],
+  "viteServer": null
+}
