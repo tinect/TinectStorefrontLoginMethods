@@ -11,6 +11,8 @@ import './provider/open_id_connect/components/provider-settings';
 import './provider/microsoft_entra/components/provider-settings';
 import './provider/google_mail/components/provider-settings';
 
+import './two-factor';
+
 Shopware.Application.addServiceProvider(
     'tinectPasskeyApiService',
     (container) => {

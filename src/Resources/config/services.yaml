@@ -21,6 +21,8 @@ services:
             - ../../Resources/
             - ../../Login/Mail/
             - ../../Passkey/Mail/
+            - ../../TwoFactor/Mail/
+            - ../../TwoFactor/Event/
             - ../../OAuth/Database/*Collection.php
             - ../../OAuth/Database/*Entity.php
             - ../../TinectStorefrontLoginMethods.php

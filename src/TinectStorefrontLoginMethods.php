@@ -7,6 +7,7 @@ use Shopware\Core\Framework\Plugin;
 use Shopware\Core\Framework\Plugin\Context\UninstallContext;
 use Tinect\StorefrontLoginMethods\Login\Mail\MailFlowInstaller;
 use Tinect\StorefrontLoginMethods\Passkey\Mail\PasskeyMails;
+use Tinect\StorefrontLoginMethods\TwoFactor\Mail\TwoFactorMails;
 
 class TinectStorefrontLoginMethods extends Plugin
 {
@@ -18,6 +19,10 @@ class TinectStorefrontLoginMethods extends Plugin
         'tinect_login_customer_setting',
         'tinect_login_oauth_customer_key',
         'tinect_login_oauth_client',
+        'tinect_login_2fa_secret',
+        'tinect_login_2fa_email',
+        'tinect_login_2fa_challenge',
+        'tinect_login_2fa_trusted_device',
     ];
 
     public function executeComposerCommands(): bool
@@ -41,5 +46,6 @@ class TinectStorefrontLoginMethods extends Plugin
         }
 
         MailFlowInstaller::remove($connection, PasskeyMails::FLOW_IDS, PasskeyMails::TYPE_IDS);
+        MailFlowInstaller::remove($connection, [], TwoFactorMails::TYPE_IDS);
     }
 }

@@ -120,11 +120,18 @@ final class MailFlowInstaller
      */
     public static function remove(Connection $connection, array $flowIdsHex, array $typeIdsHex): void
     {
-        $connection->executeStatement(
-            'DELETE FROM `flow` WHERE `id` IN (:ids)',
-            ['ids' => Uuid::fromHexToBytesList($flowIdsHex)],
-            ['ids' => ArrayParameterType::BINARY]
-        );
+        if ($flowIdsHex !== []) {
+            $connection->executeStatement(
+                'DELETE FROM `flow` WHERE `id` IN (:ids)',
+                ['ids' => Uuid::fromHexToBytesList($flowIdsHex)],
+                ['ids' => ArrayParameterType::BINARY]
+            );
+        }
+
+        if ($typeIdsHex === []) {
+            return;
+        }
+
         $connection->executeStatement(
             'DELETE FROM `mail_template` WHERE `mail_template_type_id` IN (:ids)',
             ['ids' => Uuid::fromHexToBytesList($typeIdsHex)],

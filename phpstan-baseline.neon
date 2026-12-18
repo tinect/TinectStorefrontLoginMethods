@@ -395,3 +395,21 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/OAuth/Subscriber/OAuthRegistrationSubscriber.php
+
+		-
+			message: '#^Parameter \#1 \$data of method Shopware\\Core\\Content\\Mail\\Service\\AbstractMailService\:\:send\(\) expects array\{attachmentsConfig\?\: Shopware\\Core\\Content\\Mail\\Service\\MailAttachmentsConfig\|null, recipientsCc\?\: array\<string, string\|null\>\|string, recipientsBcc\?\: array\<string, string\|null\>\|string, replyTo\?\: array\<string, string\|null\>\|string, returnPath\?\: array\<string, string\|null\>\|string, testMode\?\: bool, sensitive\?\: bool, salesChannelId\?\: string, \.\.\., \.\.\.\<string, mixed\>\}, array\{recipients\: non\-empty\-array\<string, non\-falsy\-string\>, senderName\: mixed, salesChannelId\: string, templateId\: string, customFields\: array\<mixed\>\|null, contentHtml\: mixed, contentPlain\: mixed, subject\: mixed, \.\.\.\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/TwoFactor/Service/EmailCodeService.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: src/TwoFactor/Service/TrustedDeviceService.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 4
+			path: src/TwoFactor/StoreApi/TwoFactorLoginRoute.php

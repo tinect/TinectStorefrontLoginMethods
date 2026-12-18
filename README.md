@@ -276,7 +276,80 @@ Google and generic OIDC settings accept an optional `prompt` string. Google defa
 
 ## 🛡️ Two-factor authentication
 
-_Moves over from shopware6-two-factor-auth (customer part). The 2FA for administration users stays in that plugin._
+### Features
+- Authenticator apps (TOTP), for example Google Authenticator, Microsoft Authenticator, Authy, Bitwarden, ...
+- Codes by e-mail
+- Enforce 2FA for customers (falls back to codes by e-mail), also only for customers with specific e-mail domains
+- Trusted devices: customers can skip the second factor on a browser for a configurable number of days, and see and
+  revoke their trusted devices in their profile
+- Administration: active method and trusted devices in the customer detail page, remove the 2FA of a customer
+- Dashboard widgets for [Frosh Admin Dashboard](https://github.com/FriendsOfShopware/FroshAdminDashboard) (optional,
+  group "Two-factor authentication", requires the `customer.viewer` privilege), each filterable by sales channel:
+  - 2FA usage: protected customers and their share of all customers who can log in (active, no guests, double opt-in
+    confirmed), split into app, chosen and enforced e-mail codes
+  - 2FA activations: chart of apps set up and e-mail codes chosen per day for the last 7 to 360 days
+  - Recently activated 2FA: the latest activations with their customers and method
+- Local QR code generation
+
+2FA for customers is turned off after installing. Turn it on in the plugin configuration ("Enable 2FA for customers").
+The 2FA for administration users stays in [shopware6-two-factor-auth](https://github.com/tinect/shopware6-two-factor-auth).
+
+### Codes by e-mail
+
+Customers can choose codes by e-mail instead of an authenticator app in their profile. With "Enforce 2FA for customers"
+turned on, every customer without an app gets a code by e-mail on login. The mail uses the template type
+"Two-factor authentication: login code" (`tinect_login.2fa_email_code`), which can be edited in the administration
+under Settings > Email templates. It gets the variables `customer`, `code`, `expiresInMinutes` and `salesChannel`.
+
+A code is valid for 10 minutes and for 5 attempts. Mails per customer are throttled with Shopware's `reset_password`
+rate limiter. Accounts created through registration are logged in without a code.
+
+Customers can tick "Trust this device" on the verification page to skip the second factor on that browser for the
+number of days set in the plugin configuration (0 turns the option off). The browser gets a cookie with a random token,
+only its hash is stored with the customer. Customers see their trusted devices with browser, operating system and last
+use in their profile and can remove single devices or all of them. Changing the password, turning 2FA off or switching
+the method ends the trust on all devices. Expired devices are removed whenever a device is trusted.
+
+The customer detail page in the administration shows the active method and the number of trusted devices. Admins with
+`customer:update` can remove the app and the e-mail choice there, for example after a customer lost their phone, and
+revoke all trusted devices. With enforcing turned on, the customer
+then gets codes by e-mail.
+
+To enforce 2FA only for some customers, for example employees or business partners, list their e-mail domains in
+"Enforce 2FA for e-mail domains", one per line or separated by commas. Customers whose e-mail address has exactly one of
+these domains are handled as if "Enforce 2FA for customers" was turned on; subdomains have to be listed separately.
+Like all options, the list can be set per sales channel.
+
+Enforcing only applies to the storefront. Store API logins ask for the authenticator app code, or for an e-mail code
+if the customer chose codes by e-mail.
+
+Every app code is accepted only once, also within its 30 second window.
+
+
+### Store API
+
+Customers with 2FA enabled have to send their one-time password with the login request as `tinect2faOtp`:
+
+```
+POST /store-api/account/login
+{"email": "customer@example.com", "password": "...", "tinect2faOtp": "123456"}
+```
+
+Without it the request fails with a `401` and the error code `TINECT_2FA__OTP_REQUIRED`, so the frontend knows to ask for
+the code and send the login again. A wrong code returns `TINECT_2FA__OTP_INVALID`.
+
+Customers who chose codes by e-mail log in in two steps. The first login, without a code, sends the code by e-mail and
+fails with a `401`, the error code `TINECT_2FA__EMAIL_CODE_REQUIRED` and a challenge in `meta.parameters.challenge`.
+Send the login again with the code and that challenge:
+
+```
+POST /store-api/account/login
+{"email": "customer@example.com", "password": "...", "tinect2faOtp": "123456", "tinect2faChallenge": "..."}
+```
+
+A challenge is valid for 10 minutes and for 5 attempts. A login without code or challenge sends a new code and
+replaces the old challenge; sending too many codes returns core's `CHECKOUT__CUSTOMER_AUTH_THROTTLED`. If the mail
+can't be sent, the login fails with `503` and `TINECT_2FA__EMAIL_CODE_NOT_SENT`.
 
 ## 🔄 Switching from the single plugins
 

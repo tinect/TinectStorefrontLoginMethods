@@ -6,3 +6,7 @@ passkey:
 oauth:
     resource: ../../OAuth/Controller
     type: attribute
+
+two_factor:
+    resource: ../../TwoFactor/Controller
+    type: attribute

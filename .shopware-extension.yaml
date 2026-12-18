@@ -13,3 +13,5 @@ validation:
           path: src/Passkey/Controller/PasskeyController.php
         - identifier: 'phpstan/method.deprecatedClass'
           path: src/Passkey/Service/PasswordLoginService.php
+        - identifier: 'phpstan/method.deprecatedClass'
+          path: src/TwoFactor/Service/EmailCodeService.php

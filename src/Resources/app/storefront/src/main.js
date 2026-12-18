@@ -15,3 +15,9 @@ window.PluginManager.register(
     () => import('./plugin/tinect-passkey-confirm.plugin'),
     '[data-tinect-passkey-confirm]'
 );
+
+window.PluginManager.register(
+    'Tinect2faVerificationPlugin',
+    () => import('./plugin/tinect2fa-verification.plugin'),
+    '[data-tinect2fa-verification-plugin]'
+);

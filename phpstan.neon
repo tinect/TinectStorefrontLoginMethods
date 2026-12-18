@@ -1,5 +1,6 @@
 includes:
-    # mixed handling of the OAuth code from TinectOAuth2StorefrontLogin, which had no PHPStan config
+    # mixed handling of the OAuth and 2FA code from TinectOAuth2StorefrontLogin and shopware6-two-factor-auth,
+    # which had no PHPStan config of their own
     - phpstan-baseline.neon
 
 parameters:
