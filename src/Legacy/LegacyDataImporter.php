@@ -74,7 +74,8 @@ readonly class LegacyDataImporter
             }
 
             foreach ($source->tables() as $sourceTable => $target) {
-                $counts[$target] = $this->copyTable($sourceTable, $target);
+                // older versions of the single plugins do not have all tables yet
+                $counts[$target] = $this->tableExists($sourceTable) ? $this->copyTable($sourceTable, $target) : 0;
             }
 
             if (!$firstImport) {
@@ -100,9 +101,19 @@ readonly class LegacyDataImporter
         return $counts;
     }
 
+    /**
+     * Whether the single plugin was installed at some point: one of its tables exists.
+     * Shops that never had it have nothing to copy, then nothing happens.
+     */
     public function hasData(LegacySource $source): bool
     {
-        return $this->tableExists(array_key_first($source->tables()));
+        foreach (array_keys($source->tables()) as $table) {
+            if ($this->tableExists($table)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function getImportedAt(LegacySource $source): ?string
@@ -487,12 +498,8 @@ readonly class LegacyDataImporter
         return $count;
     }
 
-    private function tableExists(?string $table): bool
+    private function tableExists(string $table): bool
     {
-        if ($table === null) {
-            return false;
-        }
-
         return (bool) $this->connection->fetchOne(
             'SELECT 1 FROM `information_schema`.`TABLES` WHERE `TABLE_SCHEMA` = DATABASE() AND `TABLE_NAME` = :table',
             ['table' => $table]
