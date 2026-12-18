@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/symfony/dependency-injection/7.4/Loader/schema/services.schema.json
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Tinect\StorefrontLoginMethods\:
+        resource: ../../
+        exclude:
+            - ../../Migration/
+            - ../../Resources/
+            - ../../Login/Mail/
+            - ../../Passkey/Mail/
+            - ../../TinectStorefrontLoginMethods.php

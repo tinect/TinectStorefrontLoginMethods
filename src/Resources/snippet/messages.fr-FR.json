@@ -1,0 +1,100 @@
+{
+    "tinect-passkeys": {
+        "login": {
+            "button": "Se connecter avec une clé d’accès",
+            "error": "La connexion avec la clé d’accès a échoué. Veuillez réessayer ou vous connecter avec votre mot de passe.",
+            "errorThrottled": "Trop de tentatives de connexion. Veuillez patienter un instant.",
+            "errorNotAllowed": "La connexion avec la clé d’accès a été annulée ou a échoué. Veuillez réessayer ou vous connecter avec votre mot de passe."
+        },
+        "profile": {
+            "title": "Clés d’accès",
+            "description": "Avec une clé d’accès, vous vous connectez sans mot de passe – par empreinte digitale, reconnaissance faciale ou code PIN de l’appareil.",
+            "createdAt": "Créée le",
+            "lastUsedAt": "dernière utilisation",
+            "delete": "Supprimer",
+            "hint": "Vous pouvez gérer vos passkeys sur une page dédiée de votre compte client.",
+            "manage": "Gérer les passkeys",
+            "listTitle": "Vos clés d’accès",
+            "count": "{1} 1 clé d’accès|]1,Inf[ %count% clés d’accès",
+            "empty": "Vous n’avez encore ajouté aucune clé d’accès."
+        },
+        "register": {
+            "button": "Ajouter une clé d’accès",
+            "nameLabel": "Nom",
+            "namePlaceholder": "p. ex. ordinateur portable ou smartphone",
+            "defaultName": "Clé d’accès",
+            "passwordLabel": "Mot de passe actuel",
+            "errorPassword": "Le mot de passe saisi est incorrect.",
+            "errorThrottled": "Trop de tentatives. Veuillez patienter un instant.",
+            "error": "La clé d’accès n’a pas pu être ajoutée.",
+            "unsupported": "Votre navigateur ne prend pas en charge les clés d’accès.",
+            "success": "La clé d’accès a été ajoutée.",
+            "errorLimit": "Vous avez atteint le nombre maximal de clés d’accès. Veuillez d’abord supprimer une clé d’accès.",
+            "confirmWithPasskey": "La connexion par mot de passe étant désactivée, vous confirmez d’abord l’ajout avec l’une de vos clés d’accès existantes.",
+            "title": "Ajouter une nouvelle clé d’accès",
+            "errorNotAllowed": "La configuration de la clé d’accès a été annulée ou a échoué. Veuillez réessayer."
+        },
+        "delete": {
+            "success": "La clé d’accès a été supprimée.",
+            "confirmTitle": "Supprimer la clé d’accès",
+            "confirmText": "Voulez-vous vraiment supprimer la clé d’accès <strong>%name%</strong> ? Vous ne pourrez plus vous connecter avec elle.",
+            "cancel": "Annuler",
+            "confirm": "Supprimer la clé d’accès"
+        },
+        "mail": {
+            "subject": "Une nouvelle clé d’accès a été ajoutée à votre compte",
+            "preHeader": "Une nouvelle clé d’accès a été ajoutée à votre compte client.",
+            "text": "une nouvelle clé d’accès vient d’être ajoutée à votre compte client :",
+            "createdAt": "Date et heure :",
+            "device": "Appareil :",
+            "ipAddress": "Adresse IP (abrégée) :",
+            "passkeyName": "Nom choisi lors de l'ajout :",
+            "ifYou": "Si c’était vous, vous n’avez rien d’autre à faire.",
+            "ifNotYou": "Si ce n’était pas vous, veuillez supprimer immédiatement la clé d’accès dans votre compte et changer votre mot de passe :",
+            "manage": "Gérer les clés d’accès",
+            "passwordLoginDisabled": {
+                "subject": "Connexion par mot de passe désactivée pour votre compte",
+                "preHeader": "La connexion par mot de passe a été désactivée pour votre compte client.",
+                "text": "la connexion par mot de passe vient d’être désactivée pour votre compte client. Désormais, vous vous connectez uniquement avec votre clé d’accès.",
+                "ifNotYou": "Si ce n’était pas vous, utilisez immédiatement la fonction « Mot de passe oublié » sur la page de connexion. La connexion par mot de passe sera ainsi réactivée. Vérifiez ensuite vos clés d’accès :"
+            },
+            "passwordLoginEnabled": {
+                "subject": "Connexion par mot de passe réactivée pour votre compte",
+                "preHeader": "La connexion par mot de passe a été réactivée pour votre compte client.",
+                "ifNotYou": "Si ce n’était pas vous, veuillez changer immédiatement votre mot de passe et vérifier vos clés d’accès :",
+                "reason": {
+                    "customer": "la connexion par mot de passe de votre compte client vient d’être réactivée dans les paramètres de votre compte.",
+                    "recovery": "la connexion par mot de passe de votre compte client vient d’être réactivée, car votre mot de passe a été réinitialisé via « Mot de passe oublié ».",
+                    "lastPasskeyRemoved": "la connexion par mot de passe de votre compte client vient d’être réactivée, car la dernière clé d’accès a été supprimée.",
+                    "administration": "la connexion par mot de passe de votre compte client vient d’être réactivée par notre service client."
+                }
+            }
+        },
+        "passwordLogin": {
+            "description": "Vous vous connectez uniquement avec des clés d’accès ? Vous pouvez alors désactiver la connexion par mot de passe pour votre compte. Un mot de passe volé ne suffit alors plus pour accéder à votre compte.",
+            "disable": "Désactiver la connexion par mot de passe",
+            "disabledInfo": "La connexion par mot de passe est désactivée pour votre compte, vous vous connectez uniquement avec des clés d’accès. La fonction « Mot de passe oublié » réactive automatiquement la connexion par mot de passe.",
+            "enable": "Réactiver la connexion par mot de passe",
+            "disabledSuccess": "La connexion par mot de passe a été désactivée.",
+            "enabledSuccess": "La connexion par mot de passe a été réactivée.",
+            "errorNoPasskey": "Veuillez d’abord ajouter une clé d’accès.",
+            "reEnabledLastPasskey": "Comme vous n’avez plus de clé d’accès, la connexion par mot de passe a été réactivée.",
+            "disableConfirmText": "Voulez-vous vraiment désactiver la connexion par mot de passe ? Vous vous connecterez ensuite uniquement avec votre clé d’accès. Vous pouvez la réactiver à tout moment via « Mot de passe oublié ».",
+            "disableConfirm": "Oui, désactiver",
+            "enableConfirmText": "Voulez-vous vraiment réactiver la connexion par mot de passe ? Votre compte sera alors de nouveau accessible avec votre mot de passe.",
+            "enableConfirm": "Oui, réactiver",
+            "confirmWithPasskey": "Pour votre sécurité, vous confirmez ensuite la modification avec votre clé d’accès.",
+            "errorConfirmation": "La confirmation avec votre clé d’accès a échoué. Veuillez réessayer.",
+            "title": "Connexion par mot de passe",
+            "statusDisabled": "Désactivée · clé d’accès uniquement",
+            "statusEnabled": "Activée",
+            "errorNotAllowed": "La confirmation avec votre clé d’accès a été annulée ou a échoué. Veuillez réessayer."
+        },
+        "account": {
+            "link": "Passkeys"
+        }
+    },
+    "error": {
+        "TINECT_PASSKEYS_PASSWORD_LOGIN_DISABLED": "L’adresse e-mail ne peut pas être modifiée tant que la connexion par mot de passe est désactivée. Veuillez d’abord réactiver la connexion par mot de passe dans la section « Clés d’accès »."
+    }
+}

@@ -1,0 +1,100 @@
+{
+    "tinect-passkeys": {
+        "login": {
+            "button": "Log in with passkey",
+            "error": "Logging in with your passkey failed. Please try again or log in with your password.",
+            "errorThrottled": "Too many login attempts. Please wait a moment.",
+            "errorNotAllowed": "The passkey login was cancelled or failed. Please try again or log in with your password."
+        },
+        "profile": {
+            "title": "Passkeys",
+            "description": "A passkey lets you log in without a password, using your fingerprint, face or device PIN.",
+            "createdAt": "Created on",
+            "lastUsedAt": "last used",
+            "delete": "Remove",
+            "hint": "You can manage your passkeys on a separate page in your customer account.",
+            "manage": "Manage passkeys",
+            "listTitle": "Your passkeys",
+            "count": "{1} 1 passkey|]1,Inf[ %count% passkeys",
+            "empty": "You have not added a passkey yet."
+        },
+        "register": {
+            "button": "Add passkey",
+            "nameLabel": "Name",
+            "namePlaceholder": "e.g. laptop or phone",
+            "defaultName": "Passkey",
+            "passwordLabel": "Current password",
+            "errorPassword": "The password you entered is incorrect.",
+            "errorThrottled": "Too many attempts. Please wait a moment.",
+            "error": "The passkey could not be added.",
+            "unsupported": "Your browser does not support passkeys.",
+            "success": "The passkey has been added.",
+            "errorLimit": "You have reached the maximum number of passkeys. Please remove a passkey first.",
+            "confirmWithPasskey": "As the password login is disabled, you first confirm adding a passkey with one of your existing passkeys.",
+            "title": "Add a new passkey",
+            "errorNotAllowed": "Setting up the passkey was cancelled or failed. Please try again."
+        },
+        "delete": {
+            "success": "The passkey has been removed.",
+            "confirmTitle": "Remove passkey",
+            "confirmText": "Do you really want to remove the passkey <strong>%name%</strong>? You will no longer be able to log in with it.",
+            "cancel": "Cancel",
+            "confirm": "Remove passkey"
+        },
+        "mail": {
+            "subject": "A new passkey was added to your account",
+            "preHeader": "A new passkey was added to your customer account.",
+            "text": "a new passkey was just added to your customer account:",
+            "createdAt": "Time:",
+            "device": "Device:",
+            "ipAddress": "IP address (shortened):",
+            "passkeyName": "Name chosen when adding:",
+            "ifYou": "If this was you, there is nothing else to do.",
+            "ifNotYou": "If this was not you, please remove the passkey in your account right away and change your password:",
+            "manage": "Manage passkeys",
+            "passwordLoginDisabled": {
+                "subject": "Password login disabled for your account",
+                "preHeader": "The password login was disabled for your customer account.",
+                "text": "the password login was just disabled for your customer account. From now on, you log in with your passkey only.",
+                "ifNotYou": "If this was not you, please use \"Forgot password\" on the login page right away. This enables the password login again. Then check your passkeys:"
+            },
+            "passwordLoginEnabled": {
+                "subject": "Password login enabled again for your account",
+                "preHeader": "The password login was enabled again for your customer account.",
+                "ifNotYou": "If this was not you, please change your password right away and check your passkeys:",
+                "reason": {
+                    "customer": "the password login for your customer account was just enabled again in your account settings.",
+                    "recovery": "the password login for your customer account was just enabled again, because your password was reset via \"Forgot password\".",
+                    "lastPasskeyRemoved": "the password login for your customer account was just enabled again, because the last passkey was removed.",
+                    "administration": "the password login for your customer account was just enabled again by our customer service."
+                }
+            }
+        },
+        "passwordLogin": {
+            "description": "Do you only log in with passkeys? Then you can disable the password login for your account. A stolen password is then no longer enough to access your account.",
+            "disable": "Disable password login",
+            "disabledInfo": "The password login is disabled for your account, you only log in with passkeys. Using \"Forgot password\" enables the password login again automatically.",
+            "enable": "Enable password login again",
+            "disabledSuccess": "The password login has been disabled.",
+            "enabledSuccess": "The password login has been enabled again.",
+            "errorNoPasskey": "Please add a passkey first.",
+            "reEnabledLastPasskey": "As you have no passkey left, the password login has been enabled again.",
+            "disableConfirmText": "Do you really want to disable the password login? Afterwards, you log in with your passkey only. You can enable it again at any time using \"Forgot password\".",
+            "disableConfirm": "Yes, disable",
+            "enableConfirmText": "Do you really want to enable the password login again? Your account is then accessible with your password again.",
+            "enableConfirm": "Yes, enable again",
+            "confirmWithPasskey": "For your security, you confirm the change with your passkey afterwards.",
+            "errorConfirmation": "The confirmation with your passkey failed. Please try again.",
+            "title": "Password login",
+            "statusDisabled": "Disabled · passkey only",
+            "statusEnabled": "Enabled",
+            "errorNotAllowed": "The confirmation with your passkey was cancelled or failed. Please try again."
+        },
+        "account": {
+            "link": "Passkeys"
+        }
+    },
+    "error": {
+        "TINECT_PASSKEYS_PASSWORD_LOGIN_DISABLED": "The e-mail address can not be changed while the password login is disabled. Please enable the password login in the \"Passkeys\" section first."
+    }
+}

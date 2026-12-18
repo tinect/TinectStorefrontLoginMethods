@@ -1,0 +1,100 @@
+{
+    "tinect-passkeys": {
+        "login": {
+            "button": "Inloggen met passkey",
+            "error": "Inloggen met de passkey is mislukt. Probeer het opnieuw of log in met uw wachtwoord.",
+            "errorThrottled": "Te veel inlogpogingen. Wacht even.",
+            "errorNotAllowed": "Het inloggen met de passkey is geannuleerd of mislukt. Probeer het opnieuw of log in met uw wachtwoord."
+        },
+        "profile": {
+            "title": "Passkeys",
+            "description": "Met een passkey logt u in zonder wachtwoord – met vingerafdruk, gezichtsherkenning of de pincode van uw apparaat.",
+            "createdAt": "Aangemaakt op",
+            "lastUsedAt": "laatst gebruikt",
+            "delete": "Verwijderen",
+            "hint": "U kunt uw passkeys op een aparte pagina in uw klantaccount beheren.",
+            "manage": "Passkeys beheren",
+            "listTitle": "Uw passkeys",
+            "count": "{1} 1 passkey|]1,Inf[ %count% passkeys",
+            "empty": "U hebt nog geen passkey toegevoegd."
+        },
+        "register": {
+            "button": "Passkey toevoegen",
+            "nameLabel": "Naam",
+            "namePlaceholder": "bijv. laptop of smartphone",
+            "defaultName": "Passkey",
+            "passwordLabel": "Huidig wachtwoord",
+            "errorPassword": "Het ingevoerde wachtwoord is onjuist.",
+            "errorThrottled": "Te veel pogingen. Wacht even.",
+            "error": "De passkey kon niet worden toegevoegd.",
+            "unsupported": "Uw browser ondersteunt geen passkeys.",
+            "success": "De passkey is toegevoegd.",
+            "errorLimit": "U heeft het maximale aantal passkeys bereikt. Verwijder eerst een passkey.",
+            "confirmWithPasskey": "Omdat inloggen met wachtwoord is uitgeschakeld, bevestigt u het toevoegen eerst met een van uw bestaande passkeys.",
+            "title": "Nieuwe passkey toevoegen",
+            "errorNotAllowed": "Het instellen van de passkey is geannuleerd of mislukt. Probeer het opnieuw."
+        },
+        "delete": {
+            "success": "De passkey is verwijderd.",
+            "confirmTitle": "Passkey verwijderen",
+            "confirmText": "Wilt u de passkey <strong>%name%</strong> echt verwijderen? U kunt er daarna niet meer mee inloggen.",
+            "cancel": "Annuleren",
+            "confirm": "Passkey verwijderen"
+        },
+        "mail": {
+            "subject": "Er is een nieuwe passkey aan uw account toegevoegd",
+            "preHeader": "Er is een nieuwe passkey aan uw klantaccount toegevoegd.",
+            "text": "zojuist is er een nieuwe passkey aan uw klantaccount toegevoegd:",
+            "createdAt": "Tijdstip:",
+            "device": "Apparaat:",
+            "ipAddress": "IP-adres (ingekort):",
+            "passkeyName": "Bij het toevoegen gekozen naam:",
+            "ifYou": "Was u dit zelf, dan hoeft u niets te doen.",
+            "ifNotYou": "Was u dit niet, verwijder de passkey dan direct in uw account en wijzig uw wachtwoord:",
+            "manage": "Passkeys beheren",
+            "passwordLoginDisabled": {
+                "subject": "Inloggen met wachtwoord uitgeschakeld voor uw account",
+                "preHeader": "Inloggen met wachtwoord is voor uw klantaccount uitgeschakeld.",
+                "text": "zojuist is inloggen met wachtwoord voor uw klantaccount uitgeschakeld. U logt vanaf nu alleen nog in met uw passkey.",
+                "ifNotYou": "Was u dit niet, gebruik dan direct „Wachtwoord vergeten” op de inlogpagina. Daarmee wordt inloggen met wachtwoord weer ingeschakeld. Controleer daarna uw passkeys:"
+            },
+            "passwordLoginEnabled": {
+                "subject": "Inloggen met wachtwoord weer ingeschakeld voor uw account",
+                "preHeader": "Inloggen met wachtwoord is voor uw klantaccount weer ingeschakeld.",
+                "ifNotYou": "Was u dit niet, wijzig dan direct uw wachtwoord en controleer uw passkeys:",
+                "reason": {
+                    "customer": "zojuist is inloggen met wachtwoord voor uw klantaccount weer ingeschakeld in uw accountinstellingen.",
+                    "recovery": "zojuist is inloggen met wachtwoord voor uw klantaccount weer ingeschakeld, omdat uw wachtwoord via „Wachtwoord vergeten” opnieuw is ingesteld.",
+                    "lastPasskeyRemoved": "zojuist is inloggen met wachtwoord voor uw klantaccount weer ingeschakeld, omdat de laatste passkey is verwijderd.",
+                    "administration": "zojuist is inloggen met wachtwoord voor uw klantaccount weer ingeschakeld door onze klantenservice."
+                }
+            }
+        },
+        "passwordLogin": {
+            "description": "Logt u alleen nog in met passkeys? Dan kunt u inloggen met wachtwoord voor uw account uitschakelen. Een gestolen wachtwoord is dan niet meer genoeg om toegang tot uw account te krijgen.",
+            "disable": "Inloggen met wachtwoord uitschakelen",
+            "disabledInfo": "Inloggen met wachtwoord is voor uw account uitgeschakeld, u logt alleen in met passkeys. Via „Wachtwoord vergeten” wordt inloggen met wachtwoord automatisch weer ingeschakeld.",
+            "enable": "Inloggen met wachtwoord weer inschakelen",
+            "disabledSuccess": "Inloggen met wachtwoord is uitgeschakeld.",
+            "enabledSuccess": "Inloggen met wachtwoord is weer ingeschakeld.",
+            "errorNoPasskey": "Voeg eerst een passkey toe.",
+            "reEnabledLastPasskey": "Omdat u geen passkey meer heeft, is inloggen met wachtwoord weer ingeschakeld.",
+            "disableConfirmText": "Wilt u inloggen met wachtwoord echt uitschakelen? U logt daarna alleen nog in met uw passkey. Via „Wachtwoord vergeten” kunt u het op elk moment weer inschakelen.",
+            "disableConfirm": "Ja, uitschakelen",
+            "enableConfirmText": "Wilt u inloggen met wachtwoord echt weer inschakelen? Uw account is dan ook weer met uw wachtwoord toegankelijk.",
+            "enableConfirm": "Ja, weer inschakelen",
+            "confirmWithPasskey": "Voor uw veiligheid bevestigt u de wijziging daarna met uw passkey.",
+            "errorConfirmation": "De bevestiging met uw passkey is mislukt. Probeer het opnieuw.",
+            "title": "Inloggen met wachtwoord",
+            "statusDisabled": "Uitgeschakeld · alleen passkey",
+            "statusEnabled": "Ingeschakeld",
+            "errorNotAllowed": "De bevestiging met uw passkey is geannuleerd of mislukt. Probeer het opnieuw."
+        },
+        "account": {
+            "link": "Passkeys"
+        }
+    },
+    "error": {
+        "TINECT_PASSKEYS_PASSWORD_LOGIN_DISABLED": "Het e-mailadres kan niet worden gewijzigd zolang inloggen met wachtwoord is uitgeschakeld. Schakel inloggen met wachtwoord eerst weer in bij \"Passkeys\"."
+    }
+}

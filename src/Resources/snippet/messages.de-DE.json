@@ -1,0 +1,100 @@
+{
+    "tinect-passkeys": {
+        "login": {
+            "button": "Mit Passkey anmelden",
+            "error": "Die Anmeldung mit dem Passkey ist fehlgeschlagen. Bitte versuchen Sie es erneut oder melden Sie sich mit Ihrem Passwort an.",
+            "errorThrottled": "Zu viele Anmeldeversuche. Bitte warten Sie einen Moment.",
+            "errorNotAllowed": "Die Anmeldung mit dem Passkey wurde abgebrochen oder ist fehlgeschlagen. Bitte versuchen Sie es erneut oder melden Sie sich mit Ihrem Passwort an."
+        },
+        "profile": {
+            "title": "Passkeys",
+            "description": "Mit einem Passkey melden Sie sich ohne Passwort an – per Fingerabdruck, Gesichtserkennung oder Geräte-PIN.",
+            "createdAt": "Erstellt am",
+            "lastUsedAt": "zuletzt verwendet",
+            "delete": "Entfernen",
+            "hint": "Ihre Passkeys können Sie auf einer eigenen Seite in Ihrem Kundenkonto verwalten.",
+            "manage": "Passkeys verwalten",
+            "listTitle": "Ihre Passkeys",
+            "count": "{1} 1 Passkey|]1,Inf[ %count% Passkeys",
+            "empty": "Sie haben noch keinen Passkey hinzugefügt."
+        },
+        "register": {
+            "button": "Passkey hinzufügen",
+            "nameLabel": "Bezeichnung",
+            "namePlaceholder": "z. B. Laptop oder Smartphone",
+            "defaultName": "Passkey",
+            "passwordLabel": "Aktuelles Passwort",
+            "errorPassword": "Das eingegebene Passwort ist nicht korrekt.",
+            "errorThrottled": "Zu viele Versuche. Bitte warten Sie einen Moment.",
+            "error": "Der Passkey konnte nicht hinzugefügt werden.",
+            "unsupported": "Ihr Browser unterstützt keine Passkeys.",
+            "success": "Der Passkey wurde hinzugefügt.",
+            "errorLimit": "Sie haben die maximale Anzahl an Passkeys erreicht. Entfernen Sie zuerst einen Passkey.",
+            "confirmWithPasskey": "Da die Anmeldung per Passwort deaktiviert ist, bestätigen Sie das Hinzufügen zuerst mit einem Ihrer vorhandenen Passkeys.",
+            "title": "Neuen Passkey hinzufügen",
+            "errorNotAllowed": "Die Einrichtung des Passkeys wurde abgebrochen oder ist fehlgeschlagen. Bitte versuchen Sie es erneut."
+        },
+        "delete": {
+            "success": "Der Passkey wurde entfernt.",
+            "confirmTitle": "Passkey entfernen",
+            "confirmText": "Möchten Sie den Passkey <strong>%name%</strong> wirklich entfernen? Sie können sich danach nicht mehr damit anmelden.",
+            "cancel": "Abbrechen",
+            "confirm": "Passkey entfernen"
+        },
+        "mail": {
+            "subject": "Neuer Passkey zu Ihrem Kundenkonto hinzugefügt",
+            "preHeader": "Zu Ihrem Kundenkonto wurde ein neuer Passkey hinzugefügt.",
+            "text": "zu Ihrem Kundenkonto wurde soeben ein neuer Passkey hinzugefügt:",
+            "createdAt": "Zeitpunkt:",
+            "device": "Gerät:",
+            "ipAddress": "IP-Adresse (gekürzt):",
+            "passkeyName": "Beim Hinzufügen gewählte Bezeichnung:",
+            "ifYou": "Wenn Sie das waren, ist nichts weiter zu tun.",
+            "ifNotYou": "Wenn nicht, entfernen Sie den Passkey bitte umgehend in Ihrem Kundenkonto und ändern Sie Ihr Passwort:",
+            "manage": "Passkeys verwalten",
+            "passwordLoginDisabled": {
+                "subject": "Anmeldung per Passwort für Ihr Kundenkonto deaktiviert",
+                "preHeader": "Für Ihr Kundenkonto wurde die Anmeldung per Passwort deaktiviert.",
+                "text": "für Ihr Kundenkonto wurde soeben die Anmeldung per Passwort deaktiviert. Sie melden sich ab sofort nur noch mit Ihrem Passkey an.",
+                "ifNotYou": "Wenn Sie das nicht waren, nutzen Sie bitte umgehend „Passwort vergessen“ auf der Anmeldeseite. Damit wird die Anmeldung per Passwort wieder aktiviert. Prüfen Sie anschließend Ihre Passkeys:"
+            },
+            "passwordLoginEnabled": {
+                "subject": "Anmeldung per Passwort für Ihr Kundenkonto wieder aktiviert",
+                "preHeader": "Für Ihr Kundenkonto wurde die Anmeldung per Passwort wieder aktiviert.",
+                "ifNotYou": "Wenn Sie das nicht waren, ändern Sie bitte umgehend Ihr Passwort und prüfen Sie Ihre Passkeys:",
+                "reason": {
+                    "customer": "für Ihr Kundenkonto wurde soeben die Anmeldung per Passwort in Ihren Kontoeinstellungen wieder aktiviert.",
+                    "recovery": "für Ihr Kundenkonto wurde soeben die Anmeldung per Passwort wieder aktiviert, weil Ihr Passwort über „Passwort vergessen“ neu gesetzt wurde.",
+                    "lastPasskeyRemoved": "für Ihr Kundenkonto wurde soeben die Anmeldung per Passwort wieder aktiviert, weil der letzte Passkey entfernt wurde.",
+                    "administration": "für Ihr Kundenkonto wurde soeben die Anmeldung per Passwort durch unseren Kundenservice wieder aktiviert."
+                }
+            }
+        },
+        "passwordLogin": {
+            "description": "Melden Sie sich nur noch mit Passkey an? Dann können Sie die Anmeldung per Passwort für Ihr Konto deaktivieren. Ein gestohlenes Passwort reicht dann nicht mehr für den Zugriff auf Ihr Konto.",
+            "disable": "Anmeldung per Passwort deaktivieren",
+            "disabledInfo": "Die Anmeldung per Passwort ist für Ihr Konto deaktiviert, Sie melden sich nur mit Passkey an. Über „Passwort vergessen“ wird die Anmeldung per Passwort automatisch wieder aktiviert.",
+            "enable": "Anmeldung per Passwort wieder aktivieren",
+            "disabledSuccess": "Die Anmeldung per Passwort wurde deaktiviert.",
+            "enabledSuccess": "Die Anmeldung per Passwort wurde wieder aktiviert.",
+            "errorNoPasskey": "Fügen Sie zuerst einen Passkey hinzu.",
+            "reEnabledLastPasskey": "Da Sie keinen Passkey mehr haben, wurde die Anmeldung per Passwort wieder aktiviert.",
+            "disableConfirmText": "Möchten Sie die Anmeldung per Passwort wirklich deaktivieren? Sie melden sich danach nur noch mit Ihrem Passkey an. Über „Passwort vergessen“ können Sie sie jederzeit wieder aktivieren.",
+            "disableConfirm": "Ja, deaktivieren",
+            "enableConfirmText": "Möchten Sie die Anmeldung per Passwort wirklich wieder aktivieren? Ihr Konto ist dann auch wieder mit Ihrem Passwort zugänglich.",
+            "enableConfirm": "Ja, wieder aktivieren",
+            "confirmWithPasskey": "Zur Sicherheit bestätigen Sie die Änderung anschließend mit Ihrem Passkey.",
+            "errorConfirmation": "Die Bestätigung mit Ihrem Passkey ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+            "title": "Anmeldung per Passwort",
+            "statusDisabled": "Deaktiviert · nur Passkey",
+            "statusEnabled": "Aktiv",
+            "errorNotAllowed": "Die Bestätigung mit Ihrem Passkey wurde abgebrochen oder ist fehlgeschlagen. Bitte versuchen Sie es erneut."
+        },
+        "account": {
+            "link": "Passkeys"
+        }
+    },
+    "error": {
+        "TINECT_PASSKEYS_PASSWORD_LOGIN_DISABLED": "Solange die Anmeldung per Passwort deaktiviert ist, kann die E-Mail-Adresse nicht geändert werden. Aktivieren Sie die Anmeldung per Passwort zuerst im Bereich „Passkeys“ wieder."
+    }
+}
