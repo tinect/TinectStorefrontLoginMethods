@@ -359,10 +359,40 @@ and copies the data of the single plugins once, when it is activated.
 1. Deactivate the single plugins (Passkeys, OAuth2/OIDC Storefront Login). Update Two Factor Authentication to 9.0 or
    higher; it only protects administration users from then on.
 2. Install and activate this plugin. It can not be activated while one of the single plugins is still active.
-3. Check the login methods, then uninstall the single plugins.
+3. Check the login methods, then uninstall the single plugins. Keep Two Factor Authentication if administration users
+   use it.
 
-Customized mail templates and flows of the single plugins are copied as well. The flow events have new names
-(`tinect_login.*`), so flows of the single plugins do not send a mail twice.
+With the [deployment helper](https://github.com/shopware/deployment-helper) you can also remove the single plugins
+from your `composer.json` and add this one in the same deployment. Their tables stay in the database and are copied
+when this plugin is activated.
+
+What is copied:
+
+| From | What |
+|---|---|
+| Passkeys | passkeys, password login settings, the mail templates and flows of the three passkey mails |
+| OAuth2/OIDC Storefront Login | clients with their configuration, linked customer accounts, the privileges of admin roles for the clients |
+| Two Factor Authentication | authenticator apps and e-mail code choices of customers, trusted devices, the e-mail code mail templates, the storefront configuration (`storefront*`, per sales channel) |
+
+Changed mail texts are kept. The flows get the new event names (`tinect_login.*`), so the flows of the single plugins
+can not send a mail twice. Deactivated flows stay deactivated, and a default flow deleted in the single plugin is
+deactivated here. Pending e-mail codes are not copied, they expire within minutes anyway. Entries of customers that no
+longer exist are skipped.
+
+After the activation, a notification in the administration lists what was copied and which single plugins can be
+uninstalled. The same is shown on the command line:
+
+```bash
+bin/console tinect-login:legacy:import --status
+```
+
+The copy runs only once per single plugin, so later changes, e.g. a passkey removed by a customer, are not undone. If a
+single plugin was still used after the copy, copy its customer data again (it replaces the copied data of that plugin;
+mail templates, flows, configuration and privileges are kept):
+
+```bash
+bin/console tinect-login:legacy:import passkeys --force   # or: oauth, twoFactor
+```
 
 ## 🚀 How to install
 ### Composer install (recommended)
