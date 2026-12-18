@@ -2,19 +2,16 @@
 
 namespace Tinect\StorefrontLoginMethods\OAuth\Subscriber;
 
-use Doctrine\DBAL\Connection;
 use Shopware\Core\Checkout\Customer\CustomerException;
 use Shopware\Core\Checkout\Customer\Event\CustomerBeforeLoginEvent;
-use Shopware\Core\Framework\Uuid\Uuid;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Tinect\StorefrontLoginMethods\OAuth\Service\CustomerResolver;
-use Tinect\StorefrontLoginMethods\OAuth\Service\EnforcedEmailDomainService;
+use Tinect\StorefrontLoginMethods\OAuth\Service\OAuthPasswordLoginPolicy;
 
 final readonly class PasswordLoginSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private Connection $connection,
-        private EnforcedEmailDomainService $enforcedEmailDomains,
+        private OAuthPasswordLoginPolicy $passwordLoginPolicy,
     ) {
     }
 
@@ -31,31 +28,7 @@ final readonly class PasswordLoginSubscriber implements EventSubscriberInterface
             return;
         }
 
-        // Email domain is enforced to log in via OAuth, no account lookup needed
-        if ($this->enforcedEmailDomains->getEnforcedClientIds($event->getEmail()) !== []) {
-            throw CustomerException::badCredentials();
-        }
-
-        $salesChannelId = $event->getSalesChannelContext()->getSalesChannelId();
-
-        $result = $this->connection->fetchOne(
-            'SELECT 1
-             FROM customer c
-             INNER JOIN tinect_login_oauth_customer_key k ON k.customer_id = c.id
-             INNER JOIN tinect_login_oauth_client cl ON cl.id = k.client_id
-             WHERE LOWER(c.email) = :email
-               AND (c.bound_sales_channel_id = :salesChannelId OR c.bound_sales_channel_id IS NULL)
-               AND c.guest = 0
-               AND cl.disable_password_login = 1
-               AND cl.active = 1
-             LIMIT 1',
-            [
-                'email' => strtolower(trim($event->getEmail())),
-                'salesChannelId' => Uuid::fromHexToBytes($salesChannelId),
-            ],
-        );
-
-        if ($result !== false) {
+        if ($this->passwordLoginPolicy->isPasswordLoginDisabled($event->getEmail(), $event->getSalesChannelContext()->getSalesChannelId())) {
             throw CustomerException::badCredentials();
         }
     }

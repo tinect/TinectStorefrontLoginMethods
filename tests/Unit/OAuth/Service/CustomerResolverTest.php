@@ -9,6 +9,7 @@ use Shopware\Core\Checkout\Customer\SalesChannel\AbstractRegisterRoute;
 use Shopware\Core\Checkout\Customer\SalesChannel\AccountService;
 use Shopware\Core\Framework\Uuid\Uuid;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
+use Shopware\Core\System\SalesChannel\Context\SalesChannelContextPersister;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -107,14 +108,19 @@ final class CustomerResolverTest extends TestCase
 
         $connection = $this->createMock(Connection::class);
         $connection->method('fetchOne')->willReturn(false); // no existing key binding
-        $connection->expects(self::once())->method('executeStatement'); // storeCustomerKey
+        $connection->expects(self::once())->method('executeStatement')->willReturn(1); // storeCustomerKey
 
         $eventDispatcher = $this->createMock(EventDispatcherInterface::class);
         $eventDispatcher->expects(self::once())
             ->method('dispatch')
             ->with(self::isInstanceOf(OAuthCustomerConnectedEvent::class));
 
-        $resolver = $this->makeResolver(connection: $connection, eventDispatcher: $eventDispatcher);
+        // other sessions end, the current one stays
+        $contextPersister = $this->createMock(SalesChannelContextPersister::class);
+        $contextPersister->expects(self::once())->method('revokeAllCustomerTokens')->with($this->customerId, 'current-token');
+        $context->method('getToken')->willReturn('current-token');
+
+        $resolver = $this->makeResolver(connection: $connection, eventDispatcher: $eventDispatcher, contextPersister: $contextPersister);
 
         $resolver->connect($user, $this->clientId, $this->customerId, $context, trustEmail: true);
     }
@@ -146,17 +152,19 @@ final class CustomerResolverTest extends TestCase
 
         $connection = $this->createMock(Connection::class);
         $connection->method('fetchOne')->willReturn($this->customerId);
-        $connection->expects(self::once())->method('executeStatement'); // INSERT IGNORE (no-op)
+        $connection->expects(self::once())->method('executeStatement')->willReturn(0); // INSERT IGNORE (no-op)
 
+        // nothing new was connected, so the customer is not notified again
         $eventDispatcher = $this->createMock(EventDispatcherInterface::class);
-        $eventDispatcher->expects(self::once())
-            ->method('dispatch')
-            ->with(self::isInstanceOf(OAuthCustomerConnectedEvent::class));
+        $eventDispatcher->expects(self::never())->method('dispatch');
+
+        $contextPersister = $this->createMock(SalesChannelContextPersister::class);
+        $contextPersister->expects(self::never())->method('revokeAllCustomerTokens');
 
         $context = $this->createStub(SalesChannelContext::class);
         $context->method('getSalesChannelId')->willReturn(Uuid::randomHex());
 
-        $resolver = $this->makeResolver(connection: $connection, eventDispatcher: $eventDispatcher);
+        $resolver = $this->makeResolver(connection: $connection, eventDispatcher: $eventDispatcher, contextPersister: $contextPersister);
 
         $resolver->connect($user, $this->clientId, $this->customerId, $context, trustEmail: false);
     }
@@ -170,8 +178,9 @@ final class CustomerResolverTest extends TestCase
         $connection->method('fetchOne')->willReturn(false);
         $connection->expects(self::never())->method('executeStatement');
 
+        // without a key nothing is connected, so there is nothing to announce
         $eventDispatcher = $this->createMock(EventDispatcherInterface::class);
-        $eventDispatcher->expects(self::once())->method('dispatch');
+        $eventDispatcher->expects(self::never())->method('dispatch');
 
         $context = $this->createStub(SalesChannelContext::class);
         $context->method('getSalesChannelId')->willReturn(Uuid::randomHex());
@@ -190,7 +199,8 @@ final class CustomerResolverTest extends TestCase
         $connection = $this->createMock(Connection::class);
         $connection->expects(self::once())
             ->method('executeStatement')
-            ->with(self::stringContains('DELETE FROM tinect_login_oauth_customer_key'));
+            ->with(self::stringContains('DELETE FROM tinect_login_oauth_customer_key'))
+            ->willReturn(1);
 
         $eventDispatcher = $this->createMock(EventDispatcherInterface::class);
         $eventDispatcher->expects(self::once())
@@ -203,6 +213,19 @@ final class CustomerResolverTest extends TestCase
         $resolver = $this->makeResolver(connection: $connection, eventDispatcher: $eventDispatcher);
 
         $resolver->disconnect($this->clientId, $this->customerId, $context);
+    }
+
+    public function testDisconnectWithoutConnectionDispatchesNothing(): void
+    {
+        $connection = $this->createStub(Connection::class);
+        $connection->method('executeStatement')->willReturn(0);
+
+        $eventDispatcher = $this->createMock(EventDispatcherInterface::class);
+        $eventDispatcher->expects(self::never())->method('dispatch');
+
+        $resolver = $this->makeResolver(connection: $connection, eventDispatcher: $eventDispatcher);
+
+        $resolver->disconnect($this->clientId, $this->customerId, $this->createStub(SalesChannelContext::class));
     }
 
     // -------------------------------------------------------------------------
@@ -268,19 +291,36 @@ final class CustomerResolverTest extends TestCase
             false,              // findCustomerIdByKey → no key match
             $existingCustomerId // findCustomerIdByEmail → email match
         );
-        $connection->expects(self::once())->method('executeStatement'); // storeCustomerKey
+        $connection->expects(self::once())->method('executeStatement')->willReturn(1); // storeCustomerKey
 
         $accountService = $this->createMock(AccountService::class);
         $accountService->expects(self::once())
             ->method('loginById')
             ->with($existingCustomerId);
 
+        // linking by e-mail notifies the customer like connecting does
+        $connected = [];
+        $eventDispatcher = $this->createStub(EventDispatcherInterface::class);
+        $eventDispatcher->method('dispatch')->willReturnCallback(static function (object $event) use (&$connected): object {
+            if ($event instanceof OAuthCustomerConnectedEvent) {
+                $connected[] = $event->customerId;
+            }
+
+            return $event;
+        });
+
         $context = $this->createStub(SalesChannelContext::class);
         $context->method('getSalesChannelId')->willReturn(Uuid::randomHex());
 
-        $resolver = $this->makeResolver(connection: $connection, accountService: $accountService);
+        // whoever registered the address before must not stay logged in
+        $contextPersister = $this->createMock(SalesChannelContextPersister::class);
+        $contextPersister->expects(self::once())->method('revokeAllCustomerTokens')->with($existingCustomerId);
+
+        $resolver = $this->makeResolver(connection: $connection, accountService: $accountService, eventDispatcher: $eventDispatcher, contextPersister: $contextPersister);
 
         $resolver->resolve($user, $this->clientId, 'any', $context);
+
+        static::assertSame([$existingCustomerId], $connected);
     }
 
     public function testResolveTrustEmailLoginsWhenKeyAndEmailBothMatch(): void
@@ -592,6 +632,7 @@ final class CustomerResolverTest extends TestCase
             $dispatcher,
             $repository,
             new EnforcedEmailDomainService($this->createStub(Connection::class)),
+            $this->createStub(SalesChannelContextPersister::class),
         );
         try {
             $resolver->resolve($user, Uuid::randomHex(), 'Google', $context);
@@ -785,6 +826,7 @@ final class CustomerResolverTest extends TestCase
         ?EventDispatcherInterface $eventDispatcher = null,
         ?EnforcedEmailDomainService $enforcedEmailDomains = null,
         ?EntityRepository $customerRepository = null,
+        ?SalesChannelContextPersister $contextPersister = null,
     ): CustomerResolver {
         $repository = $customerRepository ?? $this->createStub(EntityRepository::class);
         if ($customerRepository === null) {
@@ -798,6 +840,7 @@ final class CustomerResolverTest extends TestCase
             $eventDispatcher ?? $this->createStub(EventDispatcherInterface::class),
             $repository,
             $enforcedEmailDomains ?? new EnforcedEmailDomainService($this->createStub(Connection::class)),
+            $contextPersister ?? $this->createStub(SalesChannelContextPersister::class),
         );
     }
 }

@@ -114,6 +114,19 @@
             "disconnectConfirmText": "Voulez-vous vraiment déconnecter %provider% de votre compte ?",
             "disconnectConfirmCancel": "Annuler"
         },
+        "connectConfirm": {
+            "title": "Connecter %provider%",
+            "passwordDescription": "Veuillez saisir votre mot de passe pour confirmer que vous souhaitez connecter votre compte %provider%. Vous pourrez ensuite vous connecter avec %provider%.",
+            "emailDescription": "Nous vous avons envoyé un code à %email%. Veuillez le saisir pour confirmer que vous souhaitez connecter votre compte %provider%.",
+            "passwordLabel": "Votre mot de passe",
+            "codeLabel": "Code reçu par e-mail",
+            "submit": "Confirmer et continuer vers %provider%",
+            "resend": "Envoyer un nouveau code",
+            "codeResent": "Nous vous avons envoyé un nouveau code.",
+            "codeNotSent": "Nous n'avons pas pu vous envoyer de code. Veuillez réessayer plus tard ou nous contacter.",
+            "failed": "La confirmation n'a pas fonctionné. Veuillez vérifier votre saisie et réessayer.",
+            "throttled": "Trop de tentatives. Veuillez patienter %seconds% secondes, puis réessayer."
+        },
         "disconnect": {
             "success": "Compte déconnecté avec succès de %provider%."
         },
@@ -183,7 +196,8 @@
                 "empty-input": "Le secret ou le code était vide.",
                 "incorrect-code": "Le code fourni n'était pas correct.",
                 "already-enabled": "L'authentification à deux facteurs par application est déjà active. Désactivez-la d'abord pour configurer une nouvelle application.",
-                "incorrect-password-setup": "Le mot de passe saisi est incorrect. L'application n'a pas été configurée."
+                "incorrect-password-setup": "Le mot de passe saisi est incorrect. L'application n'a pas été configurée.",
+                "throttled": "Trop de tentatives. Veuillez patienter %seconds% secondes, puis réessayer."
             },
             "app-forced": "Cette boutique exige l'authentification à deux facteurs. Si vous désactivez l'application, vous recevrez les codes par e-mail.",
             "email": {

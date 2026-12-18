@@ -6,6 +6,7 @@ namespace Tinect\StorefrontLoginMethods\TwoFactor\Subscriber;
 
 use Shopware\Core\Checkout\Customer\Event\CustomerLoginEvent;
 use Shopware\Core\Checkout\Customer\Event\CustomerRegisterEvent;
+use Shopware\Core\PlatformRequest;
 use Shopware\Core\SalesChannelRequest;
 use Shopware\Storefront\Framework\Routing\RequestTransformer;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
@@ -25,6 +26,7 @@ use Tinect\StorefrontLoginMethods\TwoFactor\Service\ConfigurationService;
 use Tinect\StorefrontLoginMethods\TwoFactor\Service\CustomerMethodResolver;
 use Tinect\StorefrontLoginMethods\TwoFactor\Service\EmailCodeService;
 use Tinect\StorefrontLoginMethods\TwoFactor\Service\TrustedDeviceService;
+use Tinect\StorefrontLoginMethods\TwoFactor\TwoFactorAuthException;
 
 #[AutoconfigureTag(name: 'kernel.event_subscriber')]
 readonly class CustomerLoginSubscriber implements EventSubscriberInterface
@@ -40,6 +42,11 @@ readonly class CustomerLoginSubscriber implements EventSubscriberInterface
     ];
 
     private const REGISTERED_ATTRIBUTE = 'tinect2faRegistered';
+
+    /**
+     * Value of the sw-context-source header, see Shopware\Core\Framework\Routing\SessionContextTokenAccessor (internal)
+     */
+    private const CONTEXT_SOURCE_SESSION = 'session';
 
     public function __construct(
         private RequestStack $requestStack,
@@ -67,8 +74,21 @@ readonly class CustomerLoginSubscriber implements EventSubscriberInterface
     {
         $request = $event->getRequest();
 
-        if (!$event->isMainRequest()
-            || !$request->attributes->get(SalesChannelRequest::ATTRIBUTE_IS_SALES_CHANNEL_REQUEST)
+        if (!$event->isMainRequest()) {
+            return;
+        }
+
+        // Store API requests may resume the storefront session as their context source, and with it the customer,
+        // who is already logged in while the second factor is pending.
+        if (self::isSessionBoundStoreApiRequest($request)) {
+            if ($request->getSession()->has(self::SESSION_NAME)) {
+                $event->setController(static fn (): never => throw TwoFactorAuthException::verificationPending());
+            }
+
+            return;
+        }
+
+        if (!$request->attributes->get(SalesChannelRequest::ATTRIBUTE_IS_SALES_CHANNEL_REQUEST)
             || $request->attributes->get('_esi') === true
             || \in_array($request->attributes->get('_route'), self::VERIFICATION_ROUTES, true)
             || !$request->hasSession()
@@ -161,6 +181,17 @@ readonly class CustomerLoginSubscriber implements EventSubscriberInterface
     public static function isLocalPath(string $url): bool
     {
         return str_starts_with($url, '/') && !str_starts_with($url, '//') && !str_contains($url, '\\');
+    }
+
+    /**
+     * Same condition under which core reads the context token from the session, see SessionContextTokenAccessor.
+     * hasPreviousSession() only resumes a session named by the cookie, it never starts a new one.
+     */
+    private static function isSessionBoundStoreApiRequest(Request $request): bool
+    {
+        return !$request->attributes->get(SalesChannelRequest::ATTRIBUTE_IS_SALES_CHANNEL_REQUEST)
+            && $request->headers->get(PlatformRequest::HEADER_CONTEXT_SOURCE) === self::CONTEXT_SOURCE_SESSION
+            && $request->hasPreviousSession();
     }
 
     private static function isNavigationRequest(Request $request): bool

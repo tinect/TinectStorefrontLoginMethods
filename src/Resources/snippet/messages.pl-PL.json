@@ -114,6 +114,19 @@
             "disconnectConfirmText": "Czy na pewno chcesz odłączyć %provider% od swojego konta?",
             "disconnectConfirmCancel": "Anuluj"
         },
+        "connectConfirm": {
+            "title": "Połącz z %provider%",
+            "passwordDescription": "Wpisz swoje hasło, aby potwierdzić, że chcesz połączyć swoje konto %provider%. Następnie możesz logować się przez %provider%.",
+            "emailDescription": "Wysłaliśmy kod na adres %email%. Wpisz go, aby potwierdzić, że chcesz połączyć swoje konto %provider%.",
+            "passwordLabel": "Twoje hasło",
+            "codeLabel": "Kod z wiadomości e-mail",
+            "submit": "Potwierdź i przejdź do %provider%",
+            "resend": "Wyślij nowy kod",
+            "codeResent": "Wysłaliśmy Ci nowy kod.",
+            "codeNotSent": "Nie mogliśmy wysłać Ci kodu. Spróbuj ponownie później lub skontaktuj się z nami.",
+            "failed": "Potwierdzenie nie powiodło się. Sprawdź wpisane dane i spróbuj ponownie.",
+            "throttled": "Zbyt wiele prób. Odczekaj %seconds% s i spróbuj ponownie."
+        },
         "disconnect": {
             "success": "Twoje konto zostało odłączone od %provider%."
         },
@@ -183,7 +196,8 @@
                 "empty-input": "Brak danych (Secret lub Code).",
                 "incorrect-code": "Podany kod był nieprawidłowy.",
                 "already-enabled": "Uwierzytelnianie dwuskładnikowe za pomocą aplikacji jest już aktywne. Najpierw je wyłącz, aby skonfigurować nową aplikację.",
-                "incorrect-password-setup": "Podane hasło jest nieprawidłowe. Aplikacja nie została skonfigurowana."
+                "incorrect-password-setup": "Podane hasło jest nieprawidłowe. Aplikacja nie została skonfigurowana.",
+                "throttled": "Zbyt wiele prób. Odczekaj %seconds% s i spróbuj ponownie."
             },
             "app-forced": "Ten sklep wymaga uwierzytelniania dwuskładnikowego. Jeśli wyłączysz aplikację, kody będziesz otrzymywać e-mailem.",
             "email": {

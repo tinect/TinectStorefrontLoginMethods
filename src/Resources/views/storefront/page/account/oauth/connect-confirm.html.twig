@@ -1,0 +1,77 @@
+{% sw_extends '@Storefront/storefront/page/account/_page.html.twig' %}
+
+{% block page_account_main_content %}
+    {% block page_account_oauth_connect_confirm %}
+        <div class="account-oauth-connect-confirm">
+            {% block page_account_oauth_connect_confirm_headline %}
+                <div class="account-welcome">
+                    <h1>{{ 'tinect-oauth.connectConfirm.title'|trans({ '%provider%': providerName })|sw_sanitize }}</h1>
+                </div>
+            {% endblock %}
+
+            <div class="card">
+                <div class="card-body">
+                    {% block page_account_oauth_connect_confirm_description %}
+                        <p>
+                            {% if method == 'email' %}
+                                {{ 'tinect-oauth.connectConfirm.emailDescription'|trans({ '%provider%': providerName, '%email%': maskedEmail })|sw_sanitize }}
+                            {% else %}
+                                {{ 'tinect-oauth.connectConfirm.passwordDescription'|trans({ '%provider%': providerName })|sw_sanitize }}
+                            {% endif %}
+                        </p>
+                    {% endblock %}
+
+                    {% block page_account_oauth_connect_confirm_form %}
+                        <form method="POST" action="{{ path('frontend.tinect.oauth.connect.confirm', { clientId: clientId }) }}">
+                            {% block page_account_oauth_connect_confirm_form_input %}
+                                {% if method == 'email' %}
+                                    <label for="tinectOAuthConnectCode" class="form-label">{{ 'tinect-oauth.connectConfirm.codeLabel'|trans|sw_sanitize }}</label>
+                                    <input type="text"
+                                           class="form-control"
+                                           autocomplete="one-time-code"
+                                           inputmode="numeric"
+                                           pattern="[0-9 ]*"
+                                           maxlength="7"
+                                           id="tinectOAuthConnectCode"
+                                           name="code"
+                                           required="required"
+                                           autofocus>
+                                {% else %}
+                                    <label for="tinectOAuthConnectPassword" class="form-label">{{ 'tinect-oauth.connectConfirm.passwordLabel'|trans|sw_sanitize }}</label>
+                                    <input type="password"
+                                           class="form-control"
+                                           autocomplete="current-password"
+                                           id="tinectOAuthConnectPassword"
+                                           name="password"
+                                           required="required"
+                                           autofocus>
+                                {% endif %}
+                            {% endblock %}
+
+                            {% block page_account_oauth_connect_confirm_form_actions %}
+                                <div class="d-flex flex-wrap gap-2 mt-4">
+                                    <button type="submit" class="btn btn-primary">
+                                        {{ 'tinect-oauth.connectConfirm.submit'|trans({ '%provider%': providerName })|sw_sanitize }}
+                                    </button>
+
+                                    {% if method == 'email' %}
+                                        <button type="submit"
+                                                class="btn btn-link"
+                                                formaction="{{ path('frontend.tinect.oauth.connect.resend', { clientId: clientId }) }}"
+                                                formnovalidate>
+                                            {{ 'tinect-oauth.connectConfirm.resend'|trans|sw_sanitize }}
+                                        </button>
+                                    {% endif %}
+
+                                    <a href="{{ path('frontend.account.profile.page') }}" class="btn btn-light">
+                                        {{ 'tinect-oauth.connect.disconnectConfirmCancel'|trans|sw_sanitize }}
+                                    </a>
+                                </div>
+                            {% endblock %}
+                        </form>
+                    {% endblock %}
+                </div>
+            </div>
+        </div>
+    {% endblock %}
+{% endblock %}

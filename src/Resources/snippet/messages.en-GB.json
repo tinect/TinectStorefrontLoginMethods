@@ -114,6 +114,19 @@
             "disconnectConfirmText": "Do you really want to disconnect %provider% from your account?",
             "disconnectConfirmCancel": "Cancel"
         },
+        "connectConfirm": {
+            "title": "Connect %provider%",
+            "passwordDescription": "Please enter your password to confirm that you want to connect your %provider% account. You can then sign in with %provider%.",
+            "emailDescription": "We have sent a code to %email%. Please enter it to confirm that you want to connect your %provider% account.",
+            "passwordLabel": "Your password",
+            "codeLabel": "Code from the e-mail",
+            "submit": "Confirm and continue to %provider%",
+            "resend": "Send a new code",
+            "codeResent": "We have sent you a new code.",
+            "codeNotSent": "We could not send you a code. Please try again later or contact us.",
+            "failed": "The confirmation did not work. Please check your entry and try again.",
+            "throttled": "Too many attempts. Please wait %seconds% seconds and try again."
+        },
         "disconnect": {
             "success": "Account disconnected successfully from %provider%."
         },
@@ -183,7 +196,8 @@
                 "empty-input": "Secret or code was empty.",
                 "incorrect-code": "The provided code was not correct.",
                 "already-enabled": "Two Factor Authentication with an app is already active. Disable it first to set up a new app.",
-                "incorrect-password-setup": "The provided password was wrong. The app was not set up."
+                "incorrect-password-setup": "The provided password was wrong. The app was not set up.",
+                "throttled": "Too many attempts. Please wait %seconds% seconds and try again."
             },
             "app-forced": "This shop requires two-factor authentication. If you disable the app, you will receive codes by e-mail instead.",
             "email": {

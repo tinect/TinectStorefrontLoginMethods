@@ -70,7 +70,7 @@ Create one entry per provider you want to offer:
 |---|---|
 | **Name** | Label shown on the login button (e.g. `GitHub`) |
 | **Provider** | `GitHub`, `OpenID Connect`, `Microsoft Entra ID`, or `Google Mail` |
-| **Active** | Toggle to enable/disable the button on the login page |
+| **Active** | Turns the provider on or off. An inactive provider is hidden and can not be used to log in or connect, also not with an old link or a pending login. Customers can still remove an existing connection. |
 | **Connect only** | When enabled the provider will not create new customer accounts — it can only be used to link an existing account from the profile page |
 | **Require email verification on login** | When enabled, a key-based login only succeeds if the email address returned by the provider also matches the linked customer account. Useful for providers that always supply a verified email (e.g. Google, Microsoft), and also when the shop owner needs to retain control over which email addresses are used, ensuring customers cannot bypass email policies through OAuth login. |
 | **Update email address on every login** | When enabled, the customer's email address in Shopware is updated to match the provider's email on each login. Useful when the provider (e.g. corporate SSO) is the authoritative source for email addresses. |
@@ -112,7 +112,8 @@ Customer → "Continue with GitHub" button
 1. Existing OAuth key mapping → login directly
    - If **Require email verification on login** is enabled: the key mapping is only accepted when the provider's email also matches the linked customer — prevents access if an OAuth key is reused by someone with a different email address
    - If **Update email address on every login** is enabled: the customer's email in Shopware is updated to the provider's email (only if different)
-2. Active customer with matching e-mail → link and login
+2. Active customer with matching e-mail → link and login (the customer gets the **Social login connected** mail, and all
+   other sessions of the account end: whoever registered the address before must not stay logged in)
 3. No match + registration allowed → register new customer, link, login
 4. No match + `connectOnly` enabled → error, redirect to login page
 
@@ -135,7 +136,8 @@ Each active provider is shown with a **Connect** or **Disconnect** button.
 
 ```
 Customer → "Connect with GitHub" button
-    → GET /account/oauth/{clientId}/connect           (_loginRequired, stores connect intent)
+    → GET /account/oauth/{clientId}/connect           (_loginRequired, confirmation page)
+    → POST /account/oauth/{clientId}/connect          (password or e-mail code, stores connect intent)
     → provider authorization page
     → GET /account/oauth/{clientId}/callback          (same endpoint as login, intent from session)
     → profile page (success flash)
@@ -144,6 +146,20 @@ Customer → "Disconnect" button
     → POST /account/oauth/{clientId}/disconnect       (_loginRequired)
     → profile page (success flash)
 ```
+
+Connecting asks the customer to confirm first. Otherwise anyone with access to a logged-in session could connect their
+own provider account, which disables the password login (see **Disable password login**) and locks the customer out.
+
+- Customers who can log in with their password enter it. The attempts share core's login throttle.
+- Customers without a usable password — password login disabled by a passkey setting, by a connected provider or by an
+  enforced e-mail domain — get a 6-digit code by e-mail (mail template type `tinect_login.oauth_connect_code`, valid for
+  10 minutes, 5 attempts). The mails per customer are throttled together with the 2FA login codes.
+
+After connecting, and after linking an existing account by e-mail on login, the customer gets the mail
+**Social login connected** (flow event `tinect_login.oauth.connected`, mail template type `tinect_login.oauth_connected`)
+with time, shortened IP address and device. Connecting from the profile also ends the customer's other sessions, the
+current one stays. Removing a connection sends **Social login removed** (flow event `tinect_login.oauth.disconnected`,
+mail template type `tinect_login.oauth_disconnected`) with the same details. Change or turn them off in the Flow Builder.
 
 ### Adding a custom provider
 
@@ -187,6 +203,8 @@ final class MyProviderClientProvider extends ClientProviderContract
 |------------------------------------|---|---|
 | `widgets.tinect.oauth.redirect`    | `/account/oauth/{clientId}` | GET |
 | `widgets.tinect.oauth.connect`     | `/account/oauth/{clientId}/connect` | GET |
+| `frontend.tinect.oauth.connect.confirm` | `/account/oauth/{clientId}/connect` | POST |
+| `frontend.tinect.oauth.connect.resend` | `/account/oauth/{clientId}/connect/resend` | POST |
 | `tinect.oauth.callback`            | `/account/oauth/{clientId}/callback` | GET |
 | `widgets.tinect.oauth.disconnect`  | `/account/oauth/{clientId}/disconnect` | POST |
 
@@ -197,8 +215,10 @@ The plugin dispatches the following events that you can subscribe to:
 | Event class | Fired when |
 |---|---|
 | `OAuthCustomerRegisteredEvent` | A new customer account was created via OAuth |
-| `OAuthCustomerConnectedEvent` | A customer explicitly connected a provider from their profile |
-| `OAuthCustomerDisconnectedEvent` | A customer disconnected a provider from their profile |
+| `OAuthCustomerConnectedEvent` | A provider account was connected: from the profile, or by linking an existing account by e-mail on login. Not fired again when the same provider account was connected before |
+| `OAuthAccountConnectedEvent` | Flow event `tinect_login.oauth.connected`, fired for every `OAuthCustomerConnectedEvent`, sends the **Social login connected** mail |
+| `OAuthCustomerDisconnectedEvent` | A customer disconnected a provider from their profile. Not fired when nothing was connected |
+| `OAuthAccountDisconnectedEvent` | Flow event `tinect_login.oauth.disconnected`, fired for every `OAuthCustomerDisconnectedEvent`, sends the **Social login removed** mail |
 | `OAuthCustomerEmailUpdatedEvent` | A customer's email was updated on login (requires **Update email address on every login**) |
 | `OAuthCustomerEmailUpdateConflictEvent` | Email update was skipped because the new email is already used by another account |
 
@@ -282,6 +302,8 @@ Google and generic OIDC settings accept an optional `prompt` string. Google defa
 - Enforce 2FA for customers (falls back to codes by e-mail), also only for customers with specific e-mail domains
 - Trusted devices: customers can skip the second factor on a browser for a configurable number of days, and see and
   revoke their trusted devices in their profile
+- Turning 2FA off and switching from e-mail codes to an app need the password. The attempts share core's login
+  throttle, so a hijacked session can not guess the password there
 - Administration: active method and trusted devices in the customer detail page, remove the 2FA of a customer
 - Dashboard widgets for [Frosh Admin Dashboard](https://github.com/FriendsOfShopware/FroshAdminDashboard) (optional,
   group "Two-factor authentication", requires the `customer.viewer` privilege), each filterable by sales channel:
@@ -317,6 +339,10 @@ number of days set in the plugin configuration (0 turns the option off). The bro
 only its hash is stored with the customer. Customers see their trusted devices with browser, operating system and last
 use in their profile and can remove single devices or all of them. Changing the password, turning 2FA off or switching
 the method ends the trust on all devices. Expired devices are removed whenever a device is trusted.
+
+When customers turn 2FA off in their profile, they get the mail **Two-factor authentication turned off** (flow event
+`tinect_login.2fa.disabled`, mail template type `tinect_login.2fa_disabled`) with time, shortened IP address and
+device, so a hijacked session turning it off does not go unnoticed. Removing 2FA in the administration sends no mail.
 
 The customer detail page in the administration shows the active method and the number of trusted devices. Admins with
 `customer:update` can remove the app and the e-mail choice there, for example after a customer lost their phone, and
@@ -358,6 +384,10 @@ POST /store-api/account/login
 A challenge is valid for 10 minutes and for 5 attempts. A login without code or challenge sends a new code and
 replaces the old challenge; sending too many codes returns core's `CHECKOUT__CUSTOMER_AUTH_THROTTLED`. If the mail
 can't be sent, the login fails with `503` and `TINECT_2FA__EMAIL_CODE_NOT_SENT`.
+
+A storefront login that still waits for the second factor can not be used by the Store API either: requests with
+`sw-context-source: session` and the storefront session cookie fail with `403` and the error code
+`TINECT_2FA__VERIFICATION_PENDING` until the code was entered on the verification page.
 
 ## 🔄 Switching from the single plugins
 

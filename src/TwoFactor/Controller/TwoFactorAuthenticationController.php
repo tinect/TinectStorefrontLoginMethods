@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Tinect\StorefrontLoginMethods\TwoFactor\Controller;
 
-use Shopware\Core\Checkout\Customer\CustomerException;
-use Shopware\Core\Checkout\Customer\SalesChannel\AccountService;
+use Shopware\Core\Framework\RateLimiter\Exception\RateLimitExceededException;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Storefront\Controller\StorefrontController;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
@@ -14,6 +13,10 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Tinect\StorefrontLoginMethods\Login\AccountNoticeDetailsFactory;
+use Tinect\StorefrontLoginMethods\Login\PasswordConfirmation;
+use Tinect\StorefrontLoginMethods\TwoFactor\Event\TwoFactorDisabledEvent;
 use Tinect\StorefrontLoginMethods\TwoFactor\Service\ConfigurationService;
 use Tinect\StorefrontLoginMethods\TwoFactor\Service\CustomerMethodResolver;
 use Tinect\StorefrontLoginMethods\TwoFactor\Service\QrCodeService;
@@ -38,10 +41,12 @@ class TwoFactorAuthenticationController extends StorefrontController
         private readonly TimebasedOneTimePasswordServiceInterface $totpService,
         private readonly QrCodeService $qrCodeService,
         private readonly SecretStorage $secretStorage,
-        private readonly AccountService $accountService,
+        private readonly PasswordConfirmation $passwordConfirmation,
         private readonly CustomerMethodResolver $methodResolver,
         private readonly TotpVerifier $totpVerifier,
         private readonly TrustedDeviceService $trustedDeviceService,
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly AccountNoticeDetailsFactory $noticeDetailsFactory,
     ) {
     }
 
@@ -126,16 +131,30 @@ class TwoFactorAuthenticationController extends StorefrontController
         }
 
         try {
-            $this->accountService->getCustomerByLogin($customer->getEmail(), $password, $salesChannelContext);
-        } catch (CustomerException) {
+            $confirmed = $this->passwordConfirmation->confirm($request, $customer, $password, $salesChannelContext);
+        } catch (RateLimitExceededException $exception) {
+            $this->addFlash('danger', $this->trans('tinect-2fa.account.error.throttled', ['%seconds%' => $exception->getWaitTime()]));
+
+            return $this->redirectToRoute('frontend.account.profile.page');
+        }
+
+        if (!$confirmed) {
             $this->addFlash('danger', $this->trans('tinect-2fa.account.error.incorrect-password'));
 
             return $this->redirectToRoute('frontend.account.profile.page');
         }
 
+        $wasEnabled = $this->secretStorage->getCustomerSecret($customer->getId()) !== null
+            || $this->secretStorage->hasCustomerEmail($customer->getId());
+
         $this->secretStorage->removeCustomerSecret($customer->getId());
         $this->secretStorage->removeCustomerEmail($customer->getId());
         $this->trustedDeviceService->revokeAll($customer->getId());
+
+        // so a hijacked session turning off the second factor does not go unnoticed
+        if ($wasEnabled) {
+            $this->eventDispatcher->dispatch(new TwoFactorDisabledEvent($salesChannelContext, $customer, $this->noticeDetailsFactory->create()));
+        }
 
         $this->addFlash('info', $this->trans('tinect-2fa.account.disabled-2fa'));
 
@@ -257,12 +276,12 @@ class TwoFactorAuthenticationController extends StorefrontController
 
         if ($this->isPasswordRequired($customer->getId(), $salesChannelId)) {
             try {
-                $this->accountService->getCustomerByLogin(
-                    $customer->getEmail(),
-                    $request->request->getString('password'),
-                    $salesChannelContext
-                );
-            } catch (CustomerException) {
+                $confirmed = $this->passwordConfirmation->confirm($request, $customer, $request->request->getString('password'), $salesChannelContext);
+            } catch (RateLimitExceededException $exception) {
+                return $this->validationError('tinect-2fa.account.error.throttled', parameters: ['%seconds%' => $exception->getWaitTime()]);
+            }
+
+            if (!$confirmed) {
                 return $this->validationError('tinect-2fa.account.error.incorrect-password-setup');
             }
         }
@@ -289,8 +308,11 @@ class TwoFactorAuthenticationController extends StorefrontController
         return $this->methodResolver->resolve($customerId, $salesChannelId) !== null;
     }
 
-    private function validationError(string $snippet, int $status = Response::HTTP_OK): JsonResponse
+    /**
+     * @param array<string, int|string> $parameters
+     */
+    private function validationError(string $snippet, int $status = Response::HTTP_OK, array $parameters = []): JsonResponse
     {
-        return new JsonResponse(['status' => 'error', 'error' => $this->trans($snippet)], $status);
+        return new JsonResponse(['status' => 'error', 'error' => $this->trans($snippet, $parameters)], $status);
     }
 }

@@ -13,6 +13,7 @@ class TwoFactorAuthException extends HttpException
     public const OTP_INVALID = 'TINECT_2FA__OTP_INVALID';
     public const EMAIL_CODE_REQUIRED = 'TINECT_2FA__EMAIL_CODE_REQUIRED';
     public const EMAIL_CODE_NOT_SENT = 'TINECT_2FA__EMAIL_CODE_NOT_SENT';
+    public const VERIFICATION_PENDING = 'TINECT_2FA__VERIFICATION_PENDING';
 
     public static function otpRequired(): self
     {
@@ -48,6 +49,15 @@ class TwoFactorAuthException extends HttpException
             Response::HTTP_SERVICE_UNAVAILABLE,
             self::EMAIL_CODE_NOT_SENT,
             'The login code could not be sent by e-mail. Try again later.'
+        );
+    }
+
+    public static function verificationPending(): self
+    {
+        return new self(
+            Response::HTTP_FORBIDDEN,
+            self::VERIFICATION_PENDING,
+            'The storefront session still waits for the second factor. Finish the verification in the storefront first.'
         );
     }
 }

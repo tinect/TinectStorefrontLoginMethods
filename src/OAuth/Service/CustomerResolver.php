@@ -17,6 +17,7 @@ use Shopware\Core\Framework\Util\Random;
 use Shopware\Core\Framework\Uuid\Uuid;
 use Shopware\Core\Framework\Validation\DataBag\DataBag;
 use Shopware\Core\Framework\Validation\DataBag\RequestDataBag;
+use Shopware\Core\System\SalesChannel\Context\SalesChannelContextPersister;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Storefront\Framework\Routing\RequestTransformer;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -54,6 +55,7 @@ final readonly class CustomerResolver
         private EventDispatcherInterface $eventDispatcher,
         private EntityRepository $customerRepository,
         private EnforcedEmailDomainService $enforcedEmailDomains,
+        private SalesChannelContextPersister $contextPersister,
     ) {
     }
 
@@ -106,8 +108,19 @@ final readonly class CustomerResolver
                 throw new OAuthEmailAlreadyRegisteredException();
             }
 
-            $this->storeCustomerKey($existingCustomerId, $clientId, $user->primaryKey);
+            $linked = $this->storeCustomerKey($existingCustomerId, $clientId, $user->primaryKey);
             $this->randomizePasswordIfNeeded($existingCustomerId, $disablePasswordLogin || $enforced, $context);
+
+            if ($linked) {
+                // Whoever created the account with this e-mail address before may still be logged in. The provider
+                // just proved who owns the address, so every other session of the account ends. The current request
+                // is not logged in as this customer yet, so nothing has to be preserved.
+                $this->contextPersister->revokeAllCustomerTokens($existingCustomerId);
+
+                // linking by e-mail connects the account as well, so the customer is notified the same way
+                $this->eventDispatcher->dispatch(new OAuthCustomerConnectedEvent($existingCustomerId, $clientId, $user, $context));
+            }
+
             $this->loginCustomer($existingCustomerId, $context);
 
             return;
@@ -146,15 +159,22 @@ final readonly class CustomerResolver
             throw new OAuthAccountAlreadyConnectedException();
         }
 
-        $this->storeCustomerKey($customerId, $clientId, $user->primaryKey);
+        $connected = $this->storeCustomerKey($customerId, $clientId, $user->primaryKey);
         $this->randomizePasswordIfNeeded($customerId, $disablePasswordLogin || $enforced, $context);
 
-        $this->eventDispatcher->dispatch(new OAuthCustomerConnectedEvent($customerId, $clientId, $user, $context));
+        // connecting the same provider account again changes nothing, so it is not announced again
+        if ($connected) {
+            // The password may just have been replaced, so other sessions must not outlive it. The customer stays
+            // logged in here.
+            $this->contextPersister->revokeAllCustomerTokens($customerId, $context->getToken());
+
+            $this->eventDispatcher->dispatch(new OAuthCustomerConnectedEvent($customerId, $clientId, $user, $context));
+        }
     }
 
     public function disconnect(string $clientId, string $customerId, SalesChannelContext $context): void
     {
-        $this->connection->executeStatement(
+        $deleted = $this->connection->executeStatement(
             'DELETE FROM tinect_login_oauth_customer_key
              WHERE client_id = :clientId AND customer_id = :customerId',
             [
@@ -163,7 +183,9 @@ final readonly class CustomerResolver
             ],
         );
 
-        $this->eventDispatcher->dispatch(new OAuthCustomerDisconnectedEvent($customerId, $clientId, $context));
+        if ($deleted > 0) {
+            $this->eventDispatcher->dispatch(new OAuthCustomerDisconnectedEvent($customerId, $clientId, $context));
+        }
     }
 
     /**
@@ -366,13 +388,16 @@ final readonly class CustomerResolver
         );
     }
 
-    private function storeCustomerKey(string $customerId, string $clientId, string $primaryKey): void
+    /**
+     * @return bool whether the key was stored, false when it existed already
+     */
+    private function storeCustomerKey(string $customerId, string $clientId, string $primaryKey): bool
     {
         if ($primaryKey === '') {
-            return;
+            return false;
         }
 
-        $this->connection->executeStatement(
+        return (int) $this->connection->executeStatement(
             'INSERT IGNORE INTO tinect_login_oauth_customer_key
                 (id, customer_id, client_id, primary_key, created_at)
              VALUES
@@ -384,7 +409,7 @@ final readonly class CustomerResolver
                 'primaryKey' => $primaryKey,
                 'now' => (new \DateTimeImmutable())->format(Defaults::STORAGE_DATE_TIME_FORMAT),
             ],
-        );
+        ) > 0;
     }
 
     private function loginCustomer(string $customerId, SalesChannelContext $context): void

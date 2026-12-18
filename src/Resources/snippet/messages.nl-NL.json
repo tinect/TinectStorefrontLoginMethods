@@ -114,6 +114,19 @@
             "disconnectConfirmText": "Weet u zeker dat u %provider% van uw account wilt ontkoppelen?",
             "disconnectConfirmCancel": "Annuleren"
         },
+        "connectConfirm": {
+            "title": "Koppelen met %provider%",
+            "passwordDescription": "Voer uw wachtwoord in om te bevestigen dat u uw %provider%-account wilt koppelen. Daarna kunt u inloggen met %provider%.",
+            "emailDescription": "Wij hebben een code naar %email% gestuurd. Voer deze in om te bevestigen dat u uw %provider%-account wilt koppelen.",
+            "passwordLabel": "Uw wachtwoord",
+            "codeLabel": "Code uit de e-mail",
+            "submit": "Bevestigen en verder naar %provider%",
+            "resend": "Nieuwe code sturen",
+            "codeResent": "Wij hebben u een nieuwe code gestuurd.",
+            "codeNotSent": "Wij konden u geen code sturen. Probeert u het later opnieuw of neem contact met ons op.",
+            "failed": "De bevestiging is niet gelukt. Controleer uw invoer en probeer het opnieuw.",
+            "throttled": "Te veel pogingen. Wacht u %seconds% seconden en probeer het dan opnieuw."
+        },
         "disconnect": {
             "success": "Account succesvol ontkoppeld van %provider%."
         },
@@ -183,7 +196,8 @@
                 "empty-input": "Geheim of code was leeg.",
                 "incorrect-code": "De verstrekte code was niet correct.",
                 "already-enabled": "Tweestapsverificatie met een app is al actief. Schakel deze eerst uit om een nieuwe app in te stellen.",
-                "incorrect-password-setup": "Het opgegeven wachtwoord is onjuist. De app is niet ingesteld."
+                "incorrect-password-setup": "Het opgegeven wachtwoord is onjuist. De app is niet ingesteld.",
+                "throttled": "Te veel pogingen. Wacht u %seconds% seconden en probeer het dan opnieuw."
             },
             "app-forced": "Deze shop vereist tweestapsverificatie. Als u de app uitschakelt, ontvangt u de codes per e-mail.",
             "email": {

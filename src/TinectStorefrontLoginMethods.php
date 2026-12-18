@@ -11,6 +11,7 @@ use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Tinect\StorefrontLoginMethods\Legacy\LegacyDataImporter;
 use Tinect\StorefrontLoginMethods\Legacy\LegacyPluginGuard;
 use Tinect\StorefrontLoginMethods\Login\Mail\MailFlowInstaller;
+use Tinect\StorefrontLoginMethods\OAuth\Mail\OAuthMails;
 use Tinect\StorefrontLoginMethods\Passkey\Mail\PasskeyMails;
 use Tinect\StorefrontLoginMethods\TwoFactor\Mail\TwoFactorMails;
 
@@ -79,7 +80,8 @@ class TinectStorefrontLoginMethods extends Plugin
         }
 
         MailFlowInstaller::remove($connection, PasskeyMails::FLOW_IDS, PasskeyMails::TYPE_IDS);
-        MailFlowInstaller::remove($connection, [], TwoFactorMails::TYPE_IDS);
+        MailFlowInstaller::remove($connection, TwoFactorMails::FLOW_IDS, TwoFactorMails::TYPE_IDS);
+        MailFlowInstaller::remove($connection, OAuthMails::FLOW_IDS, OAuthMails::TYPE_IDS);
 
         // flows copied from the single plugins have random ids, the events are only ours
         $connection->executeStatement('DELETE FROM `flow` WHERE `event_name` LIKE \'tinect\\_login.%\'');

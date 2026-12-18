@@ -6,12 +6,17 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Checkout\Customer\CustomerEntity;
 use Shopware\Core\Checkout\Customer\Event\CustomerLoginEvent;
+use Shopware\Core\PlatformRequest;
+use Shopware\Core\SalesChannelRequest;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Core\Test\Stub\SystemConfigService\StaticSystemConfigService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\HttpKernel\Event\ControllerEvent;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Tinect\StorefrontLoginMethods\Login\LoginMethod;
 use Tinect\StorefrontLoginMethods\TwoFactor\Service\ConfigurationService;
@@ -19,6 +24,7 @@ use Tinect\StorefrontLoginMethods\TwoFactor\Service\CustomerMethodResolver;
 use Tinect\StorefrontLoginMethods\TwoFactor\Service\EmailCodeService;
 use Tinect\StorefrontLoginMethods\TwoFactor\Service\TrustedDeviceService;
 use Tinect\StorefrontLoginMethods\TwoFactor\Subscriber\CustomerLoginSubscriber;
+use Tinect\StorefrontLoginMethods\TwoFactor\TwoFactorAuthException;
 
 final class CustomerLoginSubscriberTest extends TestCase
 {
@@ -63,6 +69,97 @@ final class CustomerLoginSubscriberTest extends TestCase
         $this->login($request, [self::SALES_CHANNEL_ID => ['TinectStorefrontLoginMethods.config.twoFactorSkipAfterPasskey' => false]], prefixed: true);
 
         static::assertTrue($request->getSession()->has(CustomerLoginSubscriber::SESSION_NAME));
+    }
+
+    public function testBlocksStoreApiRequestResumingSessionWithPendingVerification(): void
+    {
+        $request = $this->createStoreApiRequest(pending: true, contextSource: 'session');
+
+        $controller = $this->dispatchController($request);
+
+        try {
+            $controller();
+            static::fail('The Store API request must be rejected while the second factor is pending.');
+        } catch (TwoFactorAuthException $exception) {
+            static::assertSame(TwoFactorAuthException::VERIFICATION_PENDING, $exception->getErrorCode());
+            static::assertSame(Response::HTTP_FORBIDDEN, $exception->getStatusCode());
+        }
+    }
+
+    public function testAllowsStoreApiRequestResumingSessionWithoutPendingVerification(): void
+    {
+        $request = $this->createStoreApiRequest(pending: false, contextSource: 'session');
+
+        static::assertSame($this->originalController(), $this->dispatchController($request));
+    }
+
+    public function testAllowsStoreApiRequestWithExplicitContextToken(): void
+    {
+        $request = $this->createStoreApiRequest(pending: true, contextSource: null);
+
+        static::assertSame($this->originalController(), $this->dispatchController($request));
+    }
+
+    public function testRedirectsStorefrontNavigationWithPendingVerification(): void
+    {
+        $request = new Request(server: ['HTTP_SEC_FETCH_DEST' => 'document']);
+        $request->attributes->set(SalesChannelRequest::ATTRIBUTE_IS_SALES_CHANNEL_REQUEST, true);
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        $request->getSession()->set(CustomerLoginSubscriber::SESSION_NAME, true);
+
+        $response = ($this->dispatchController($request))();
+
+        static::assertInstanceOf(Response::class, $response);
+        static::assertTrue($response->isRedirect('/tinect-2fa/verification'));
+    }
+
+    private function createStoreApiRequest(bool $pending, ?string $contextSource): Request
+    {
+        $session = new Session(new MockArraySessionStorage());
+        if ($pending) {
+            $session->set(CustomerLoginSubscriber::SESSION_NAME, true);
+        }
+
+        $request = new Request(cookies: [$session->getName() => $session->getId()]);
+        if ($contextSource !== null) {
+            $request->headers->set(PlatformRequest::HEADER_CONTEXT_SOURCE, $contextSource);
+        }
+        $request->setSession($session);
+
+        return $request;
+    }
+
+    private function dispatchController(Request $request): callable
+    {
+        $router = static::createStub(RouterInterface::class);
+        $router->method('generate')->willReturn('/tinect-2fa/verification');
+
+        $subscriber = new CustomerLoginSubscriber(
+            new RequestStack(),
+            $router,
+            static::createStub(CustomerMethodResolver::class),
+            static::createStub(TrustedDeviceService::class),
+            static::createStub(EmailCodeService::class),
+            new ConfigurationService(new StaticSystemConfigService([])),
+        );
+
+        $event = new ControllerEvent(
+            static::createStub(HttpKernelInterface::class),
+            $this->originalController(),
+            $request,
+            HttpKernelInterface::MAIN_REQUEST
+        );
+
+        $subscriber->onController($event);
+
+        return $event->getController();
+    }
+
+    private function originalController(): callable
+    {
+        static $controller;
+
+        return $controller ??= static fn (): Response => new Response('original');
     }
 
     /**

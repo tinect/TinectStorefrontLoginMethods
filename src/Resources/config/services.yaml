@@ -19,7 +19,10 @@ services:
         exclude:
             - ../../Migration/
             - ../../Resources/
+            - ../../Login/AccountNoticeDetails.php
+            - ../../Login/Event/
             - ../../Login/Mail/
+            - ../../OAuth/Mail/
             - ../../Passkey/Mail/
             - ../../TwoFactor/Mail/
             - ../../TwoFactor/Event/

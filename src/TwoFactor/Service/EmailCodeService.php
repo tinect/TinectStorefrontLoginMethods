@@ -24,12 +24,21 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 /**
- * Sends one-time login codes by e-mail. Only a hash of the pending code is kept: in the customer's session for the
+ * Sends one-time codes by e-mail. Only a hash of the pending code is kept: in the customer's session for the
  * storefront, in a challenge row for Store API logins, which have no session.
+ *
+ * The purpose keeps codes apart: a login code can not confirm connecting a social login account and vice versa.
+ * Each purpose has its own mail template, the mails per customer are throttled together.
  */
 readonly class EmailCodeService
 {
     public const MAIL_TEMPLATE_TYPE = 'tinect_login.2fa_email_code';
+
+    public const OAUTH_CONNECT_MAIL_TEMPLATE_TYPE = 'tinect_login.oauth_connect_code';
+
+    public const PURPOSE_LOGIN = 'login';
+
+    public const PURPOSE_OAUTH_CONNECT = 'oauth_connect';
 
     public const TTL_SECONDS = 600;
 
@@ -60,16 +69,16 @@ readonly class EmailCodeService
     /**
      * @throws RateLimitExceededException when too many codes were sent to this customer recently
      */
-    public function send(SessionInterface $session, CustomerEntity $customer, SalesChannelContext $context): bool
+    public function send(SessionInterface $session, CustomerEntity $customer, SalesChannelContext $context, string $purpose = self::PURPOSE_LOGIN): bool
     {
-        $code = $this->mailCode($customer, $context);
+        $code = $this->mailCode($customer, $context, $purpose);
         if ($code === null) {
             return false;
         }
 
-        $session->set(self::SESSION_KEY, [
+        $session->set(self::sessionKey($purpose), [
             'customerId' => $customer->getId(),
-            'hash' => $this->hash($customer->getId(), $code),
+            'hash' => $this->hash($customer->getId(), $code, $purpose),
             'expiresAt' => time() + self::TTL_SECONDS,
             'sentAt' => time(),
             'attempts' => 0,
@@ -162,14 +171,14 @@ readonly class EmailCodeService
         return true;
     }
 
-    public function hasPendingCode(SessionInterface $session, string $customerId): bool
+    public function hasPendingCode(SessionInterface $session, string $customerId, string $purpose = self::PURPOSE_LOGIN): bool
     {
-        return $this->getPending($session, $customerId) !== null;
+        return $this->getPending($session, $customerId, $purpose) !== null;
     }
 
-    public function getResendWaitTime(SessionInterface $session, string $customerId): int
+    public function getResendWaitTime(SessionInterface $session, string $customerId, string $purpose = self::PURPOSE_LOGIN): int
     {
-        $pending = $this->getPending($session, $customerId);
+        $pending = $this->getPending($session, $customerId, $purpose);
         if ($pending === null) {
             return 0;
         }
@@ -177,37 +186,37 @@ readonly class EmailCodeService
         return max(0, $pending['sentAt'] + self::RESEND_COOLDOWN_SECONDS - time());
     }
 
-    public function verify(SessionInterface $session, string $customerId, string $code): bool
+    public function verify(SessionInterface $session, string $customerId, string $code, string $purpose = self::PURPOSE_LOGIN): bool
     {
-        $pending = $this->getPending($session, $customerId);
+        $pending = $this->getPending($session, $customerId, $purpose);
         if ($pending === null) {
             return false;
         }
 
-        if (!hash_equals($pending['hash'], $this->hash($customerId, preg_replace('/\s+/', '', $code) ?? ''))) {
+        if (!hash_equals($pending['hash'], $this->hash($customerId, preg_replace('/\s+/', '', $code) ?? '', $purpose))) {
             ++$pending['attempts'];
-            $session->set(self::SESSION_KEY, $pending);
+            $session->set(self::sessionKey($purpose), $pending);
 
             return false;
         }
 
-        $this->clear($session);
+        $this->clear($session, $purpose);
         $this->rateLimiter->reset(RateLimiter::RESET_PASSWORD, $this->getRateLimitKey($customerId));
 
         return true;
     }
 
-    public function clear(SessionInterface $session): void
+    public function clear(SessionInterface $session, string $purpose = self::PURPOSE_LOGIN): void
     {
-        $session->remove(self::SESSION_KEY);
+        $session->remove(self::sessionKey($purpose));
     }
 
     /**
      * @return array{customerId: string, hash: string, expiresAt: int, sentAt: int, attempts: int}|null
      */
-    private function getPending(SessionInterface $session, string $customerId): ?array
+    private function getPending(SessionInterface $session, string $customerId, string $purpose): ?array
     {
-        $pending = $session->get(self::SESSION_KEY);
+        $pending = $session->get(self::sessionKey($purpose));
         if (!\is_array($pending)
             || ($pending['customerId'] ?? null) !== $customerId
             || !\is_string($pending['hash'] ?? null)
@@ -227,15 +236,16 @@ readonly class EmailCodeService
     /**
      * @throws RateLimitExceededException
      */
-    private function mailCode(CustomerEntity $customer, SalesChannelContext $context): ?string
+    private function mailCode(CustomerEntity $customer, SalesChannelContext $context, string $purpose = self::PURPOSE_LOGIN): ?string
     {
         // Knowing the password is enough to trigger a mail, so the mails per customer are throttled across sessions.
         $this->rateLimiter->ensureAccepted(RateLimiter::RESET_PASSWORD, $this->getRateLimitKey($customer->getId()));
 
-        $mailTemplate = $this->getMailTemplate($context);
+        $mailTemplateType = self::mailTemplateType($purpose);
+        $mailTemplate = $this->getMailTemplate($context, $mailTemplateType);
         if ($mailTemplate === null) {
-            $this->logger->error('Two-factor login code not sent: no mail template of type "{type}" found.', [
-                'type' => self::MAIL_TEMPLATE_TYPE,
+            $this->logger->error('E-mail code not sent: no mail template of type "{type}" found.', [
+                'type' => $mailTemplateType,
             ]);
 
             return null;
@@ -293,19 +303,35 @@ readonly class EmailCodeService
         return (new \DateTimeImmutable('@' . $timestamp))->format(Defaults::STORAGE_DATE_TIME_FORMAT);
     }
 
-    private function getMailTemplate(SalesChannelContext $context): ?MailTemplateEntity
+    private function getMailTemplate(SalesChannelContext $context, string $mailTemplateType): ?MailTemplateEntity
     {
         $criteria = (new Criteria())
-            ->addFilter(new EqualsFilter('mailTemplateType.technicalName', self::MAIL_TEMPLATE_TYPE))
+            ->addFilter(new EqualsFilter('mailTemplateType.technicalName', $mailTemplateType))
             ->addSorting(new FieldSorting('systemDefault', FieldSorting::DESCENDING))
             ->setLimit(1);
 
         return $this->mailTemplateRepository->search($criteria, $context->getContext())->getEntities()->first();
     }
 
-    private function hash(string $customerId, string $code): string
+    private function hash(string $customerId, string $code, string $purpose = self::PURPOSE_LOGIN): string
     {
-        return hash_hmac('sha256', 'tinect-2fa-email|' . $customerId . '|' . $code, $this->secret);
+        // login codes keep their former input, so challenges issued before an update stay valid
+        $prefix = $purpose === self::PURPOSE_LOGIN ? 'tinect-2fa-email|' : 'tinect-email-code|' . $purpose . '|';
+
+        return hash_hmac('sha256', $prefix . $customerId . '|' . $code, $this->secret);
+    }
+
+    private static function sessionKey(string $purpose): string
+    {
+        return $purpose === self::PURPOSE_LOGIN ? self::SESSION_KEY : self::SESSION_KEY . '_' . strtoupper($purpose);
+    }
+
+    private static function mailTemplateType(string $purpose): string
+    {
+        return match ($purpose) {
+            self::PURPOSE_OAUTH_CONNECT => self::OAUTH_CONNECT_MAIL_TEMPLATE_TYPE,
+            default => self::MAIL_TEMPLATE_TYPE,
+        };
     }
 
     private function getRateLimitKey(string $customerId): string

@@ -3,11 +3,15 @@
 namespace Tinect\StorefrontLoginMethods\OAuth\Controller;
 
 use Psr\Log\LoggerInterface;
+use Shopware\Core\Checkout\Customer\CustomerEntity;
+use Shopware\Core\Framework\RateLimiter\Exception\RateLimitExceededException;
 use Shopware\Core\Framework\Util\Random;
 use Shopware\Core\PlatformRequest;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Storefront\Controller\StorefrontController;
+use Shopware\Storefront\Page\GenericPageLoaderInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,6 +23,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Tinect\StorefrontLoginMethods\OAuth\Contract\RedirectBehaviour;
 use Tinect\StorefrontLoginMethods\OAuth\Exception\OAuthException;
 use Tinect\StorefrontLoginMethods\OAuth\Service\ClientLoader;
+use Tinect\StorefrontLoginMethods\OAuth\Service\ConnectConfirmationService;
 use Tinect\StorefrontLoginMethods\OAuth\Service\CustomerResolver;
 
 #[AutoconfigureTag('monolog.logger', ['channel' => 'tinect-storefront-login-methods'])]
@@ -30,6 +35,9 @@ class OAuthController extends StorefrontController
         private readonly CustomerResolver $customerResolver,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $tinectStorefrontLoginMethodsLogger,
+        private readonly ConnectConfirmationService $connectConfirmation,
+        #[Autowire(service: 'Shopware\Storefront\Page\GenericPageLoader')]
+        private readonly GenericPageLoaderInterface $genericPageLoader,
     ) {
     }
 
@@ -63,6 +71,9 @@ class OAuthController extends StorefrontController
         ));
     }
 
+    /**
+     * Shows the confirmation, connecting starts only after it, see oauthConnectConfirm().
+     */
     #[Route(
         path: '/account/oauth/{clientId}/connect',
         name: 'widgets.tinect.oauth.connect',
@@ -70,6 +81,38 @@ class OAuthController extends StorefrontController
         methods: ['GET'],
     )]
     public function oauthConnect(string $clientId, Request $request, SalesChannelContext $context): Response
+    {
+        try {
+            $entity = $this->clientLoader->getEntity($clientId, $context->getContext());
+        } catch (OAuthException $e) {
+            $this->addOAuthFlash($e);
+
+            return $this->redirectToRoute(OAuthIntent::CONNECT->errorRoute());
+        }
+
+        $customer = $this->getLoggedInCustomer($context);
+        $method = $this->connectConfirmation->getMethod($customer, $context);
+
+        if ($method === ConnectConfirmationService::METHOD_EMAIL && !$this->connectConfirmation->hasPendingCode($request, $customer)) {
+            $this->sendConnectCode($request, $customer, $context);
+        }
+
+        return $this->renderStorefront('@TinectStorefrontLoginMethods/storefront/page/account/oauth/connect-confirm.html.twig', [
+            'page' => $this->genericPageLoader->load($request, $context),
+            'clientId' => $clientId,
+            'providerName' => $entity->name,
+            'method' => $method,
+            'maskedEmail' => self::maskEmail($customer->getEmail()),
+        ]);
+    }
+
+    #[Route(
+        path: '/account/oauth/{clientId}/connect',
+        name: 'frontend.tinect.oauth.connect.confirm',
+        defaults: [PlatformRequest::ATTRIBUTE_NO_STORE => true, PlatformRequest::ATTRIBUTE_LOGIN_REQUIRED => true],
+        methods: ['POST'],
+    )]
+    public function oauthConnectConfirm(string $clientId, Request $request, SalesChannelContext $context): Response
     {
         $routes = OAuthIntent::CONNECT;
 
@@ -79,6 +122,25 @@ class OAuthController extends StorefrontController
             $this->addOAuthFlash($e);
 
             return $this->redirectToRoute($routes->errorRoute());
+        }
+
+        $customer = $this->getLoggedInCustomer($context);
+
+        try {
+            $confirmed = $this->connectConfirmation->getMethod($customer, $context) === ConnectConfirmationService::METHOD_PASSWORD
+                ? $this->connectConfirmation->confirmWithPassword($request, $customer, $request->request->getString('password'), $context)
+                : $this->connectConfirmation->confirmWithCode($request, $customer, $request->request->getString('code'));
+        } catch (RateLimitExceededException $e) {
+            $this->addFlash(self::DANGER, $this->trans('tinect-oauth.connectConfirm.throttled', ['%seconds%' => $e->getWaitTime()]));
+
+            return $this->redirectToRoute('widgets.tinect.oauth.connect', ['clientId' => $clientId]);
+        }
+
+        if (!$confirmed) {
+            $this->tinectStorefrontLoginMethodsLogger->warning('OAuth connect confirmation failed', ['clientId' => $clientId, 'customerId' => $customer->getId()]);
+            $this->addFlash(self::DANGER, $this->trans('tinect-oauth.connectConfirm.failed'));
+
+            return $this->redirectToRoute('widgets.tinect.oauth.connect', ['clientId' => $clientId]);
         }
 
         $session = $request->getSession();
@@ -91,6 +153,29 @@ class OAuthController extends StorefrontController
             $session->get($this->getStateKey($clientId)),
             $this->buildRedirectBehaviour($clientId),
         ));
+    }
+
+    #[Route(
+        path: '/account/oauth/{clientId}/connect/resend',
+        name: 'frontend.tinect.oauth.connect.resend',
+        defaults: [PlatformRequest::ATTRIBUTE_NO_STORE => true, PlatformRequest::ATTRIBUTE_LOGIN_REQUIRED => true],
+        methods: ['POST'],
+    )]
+    public function oauthConnectResend(string $clientId, Request $request, SalesChannelContext $context): Response
+    {
+        $customer = $this->getLoggedInCustomer($context);
+
+        if ($this->connectConfirmation->getMethod($customer, $context) === ConnectConfirmationService::METHOD_EMAIL) {
+            $waitTime = $this->connectConfirmation->getResendWaitTime($request, $customer);
+
+            if ($waitTime > 0) {
+                $this->addFlash(self::DANGER, $this->trans('tinect-oauth.connectConfirm.throttled', ['%seconds%' => $waitTime]));
+            } elseif ($this->sendConnectCode($request, $customer, $context)) {
+                $this->addFlash(self::SUCCESS, $this->trans('tinect-oauth.connectConfirm.codeResent'));
+            }
+        }
+
+        return $this->redirectToRoute('widgets.tinect.oauth.connect', ['clientId' => $clientId]);
     }
 
     #[Route(
@@ -162,7 +247,8 @@ class OAuthController extends StorefrontController
     public function disconnect(string $clientId, SalesChannelContext $context): Response
     {
         try {
-            $entity = $this->clientLoader->getEntity($clientId, $context->getContext());
+            // a connection to a deactivated client can still be removed
+            $entity = $this->clientLoader->getEntity($clientId, $context->getContext(), activeOnly: false);
             // the route requires a login, the check only satisfies the nullable return type
             $customer = $context->getCustomer() ?? throw new \RuntimeException('No customer logged in');
             $this->customerResolver->disconnect($clientId, $customer->getId(), $context);
@@ -228,6 +314,43 @@ class OAuthController extends StorefrontController
         $this->addFlash(self::SUCCESS, $this->trans('tinect-oauth.connect.success', ['%provider%' => $entity->name]));
 
         return new RedirectResponse($successUrl);
+    }
+
+    private function sendConnectCode(Request $request, CustomerEntity $customer, SalesChannelContext $context): bool
+    {
+        try {
+            if ($this->connectConfirmation->sendCode($request, $customer, $context)) {
+                return true;
+            }
+
+            $this->addFlash(self::DANGER, $this->trans('tinect-oauth.connectConfirm.codeNotSent'));
+        } catch (RateLimitExceededException $e) {
+            $this->addFlash(self::DANGER, $this->trans('tinect-oauth.connectConfirm.throttled', ['%seconds%' => $e->getWaitTime()]));
+        }
+
+        return false;
+    }
+
+    private function getLoggedInCustomer(SalesChannelContext $context): CustomerEntity
+    {
+        $customer = $context->getCustomer();
+
+        // the routes require a login, guests have no account to connect
+        if ($customer === null || $customer->getGuest()) {
+            throw $this->createAccessDeniedException();
+        }
+
+        return $customer;
+    }
+
+    private static function maskEmail(string $email): string
+    {
+        $at = strrpos($email, '@');
+        if ($at === false || $at === 0) {
+            return $email;
+        }
+
+        return mb_substr($email, 0, 1) . str_repeat('*', max(3, $at - 1)) . substr($email, $at);
     }
 
     private function storeOAuthSession(SessionInterface $session, string $clientId, OAuthIntent $intent, string $locale): void

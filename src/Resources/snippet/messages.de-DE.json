@@ -114,6 +114,19 @@
             "disconnectConfirmText": "Möchten Sie %provider% wirklich von Ihrem Konto trennen?",
             "disconnectConfirmCancel": "Abbrechen"
         },
+        "connectConfirm": {
+            "title": "Mit %provider% verbinden",
+            "passwordDescription": "Bitte geben Sie Ihr Passwort ein, um zu bestätigen, dass Sie Ihr %provider%-Konto verbinden möchten. Danach können Sie sich mit %provider% anmelden.",
+            "emailDescription": "Wir haben Ihnen einen Code an %email% gesendet. Bitte geben Sie ihn ein, um zu bestätigen, dass Sie Ihr %provider%-Konto verbinden möchten.",
+            "passwordLabel": "Ihr Passwort",
+            "codeLabel": "Code aus der E-Mail",
+            "submit": "Bestätigen und weiter zu %provider%",
+            "resend": "Neuen Code senden",
+            "codeResent": "Wir haben Ihnen einen neuen Code gesendet.",
+            "codeNotSent": "Wir konnten Ihnen keinen Code senden. Bitte versuchen Sie es später erneut oder kontaktieren Sie uns.",
+            "failed": "Die Bestätigung hat nicht geklappt. Bitte prüfen Sie Ihre Eingabe und versuchen Sie es erneut.",
+            "throttled": "Zu viele Versuche. Bitte warten Sie %seconds% Sekunden und versuchen Sie es dann erneut."
+        },
         "disconnect": {
             "success": "Verbindung mit %provider% erfolgreich getrennt."
         },
@@ -183,7 +196,8 @@
                 "empty-input": "Eingabe war leer.",
                 "incorrect-code": "Der eingegebene Code war nicht korrekt.",
                 "already-enabled": "Die Zwei-Faktor-Authentifizierung per App ist bereits aktiv. Deaktivieren Sie sie zuerst, um eine neue App einzurichten.",
-                "incorrect-password-setup": "Das eingegebene Passwort war nicht korrekt. Die App wurde nicht eingerichtet."
+                "incorrect-password-setup": "Das eingegebene Passwort war nicht korrekt. Die App wurde nicht eingerichtet.",
+                "throttled": "Zu viele Versuche. Bitte warten Sie %seconds% Sekunden und versuchen Sie es dann erneut."
             },
             "app-forced": "Dieser Shop erfordert die Zwei-Faktor-Authentifizierung. Wenn Sie die App deaktivieren, erhalten Sie die Codes stattdessen per E-Mail.",
             "email": {
