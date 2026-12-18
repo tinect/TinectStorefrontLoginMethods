@@ -221,5 +221,32 @@
                 "removed-all": "Alle Geräte wurden entfernt. Bei der nächsten Anmeldung ist auf jedem Gerät wieder ein Code nötig."
             }
         }
+    },
+    "tinect-email-code": {
+        "login": {
+            "button": "Ohne Passwort anmelden: Code per E-Mail"
+        },
+        "backToLogin": "Zurück zur Anmeldung",
+        "errorThrottled": "Sie haben es zu oft versucht. Bitte warten Sie %seconds% Sekunden und versuchen Sie es dann noch einmal.",
+        "request": {
+            "title": "Mit Code per E-Mail anmelden",
+            "info": "Geben Sie die E-Mail-Adresse Ihres Kundenkontos ein. Wir senden Ihnen einen Code, mit dem Sie sich ohne Passwort anmelden können.",
+            "emailLabel": "E-Mail-Adresse",
+            "submit": "Code senden",
+            "errorEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein."
+        },
+        "verify": {
+            "title": "Code eingeben",
+            "info": "Falls es zu <strong>%email%</strong> ein Kundenkonto gibt, haben wir Ihnen einen Code geschickt. Bitte geben Sie ihn hier ein. Der Code ist %minutes% Minuten gültig.",
+            "noMail": "Sie haben keine E-Mail erhalten? Bitte schauen Sie auch in Ihrem Spam-Ordner nach. Falls Sie die Anmeldung mit Passwort für Ihr Kundenkonto ausgeschaltet haben, melden Sie sich bitte wie gewohnt mit Ihrem Passkey oder Ihrem verknüpften Konto an.",
+            "codeLabel": "Code aus der E-Mail",
+            "submit": "Anmelden",
+            "resend": "Code erneut senden",
+            "resent": "Falls es zu dieser E-Mail-Adresse ein Kundenkonto gibt, haben wir Ihnen einen neuen Code geschickt.",
+            "otherEmail": "Andere E-Mail-Adresse verwenden",
+            "errorCode": "Der Code ist nicht richtig. Bitte prüfen Sie den Code in der E-Mail und geben Sie ihn noch einmal ein.",
+            "errorExpired": "Der Code ist abgelaufen oder wurde zu oft falsch eingegeben. Bitte fordern Sie einen neuen Code an.",
+            "errorLogin": "Wir konnten Sie leider nicht anmelden. Bitte melden Sie sich mit Ihrem Passwort an oder fordern Sie einen neuen Code an."
+        }
     }
 }

@@ -221,5 +221,32 @@
                 "removed-all": "Tous les appareils ont été supprimés. Un code sera de nouveau demandé lors de la prochaine connexion sur chaque appareil."
             }
         }
+    },
+    "tinect-email-code": {
+        "login": {
+            "button": "Se connecter sans mot de passe : code par e-mail"
+        },
+        "backToLogin": "Retour à la connexion",
+        "errorThrottled": "Vous avez fait trop de tentatives. Veuillez patienter %seconds% secondes, puis réessayez.",
+        "request": {
+            "title": "Se connecter avec un code par e-mail",
+            "info": "Saisissez l'adresse e-mail de votre compte client. Nous vous envoyons un code qui vous permet de vous connecter sans mot de passe.",
+            "emailLabel": "Adresse e-mail",
+            "submit": "Envoyer le code",
+            "errorEmail": "Veuillez saisir une adresse e-mail valide."
+        },
+        "verify": {
+            "title": "Saisir le code",
+            "info": "Si un compte client existe pour <strong>%email%</strong>, nous vous avons envoyé un code. Veuillez le saisir ici. Le code est valable %minutes% minutes.",
+            "noMail": "Vous n'avez pas reçu d'e-mail ? Veuillez également vérifier votre dossier de courrier indésirable. Si vous avez désactivé la connexion par mot de passe pour votre compte client, connectez-vous comme d'habitude avec votre clé d'accès ou votre compte associé.",
+            "codeLabel": "Code reçu par e-mail",
+            "submit": "Se connecter",
+            "resend": "Renvoyer le code",
+            "resent": "Si un compte client existe pour cette adresse e-mail, nous vous avons envoyé un nouveau code.",
+            "otherEmail": "Utiliser une autre adresse e-mail",
+            "errorCode": "Le code n'est pas correct. Veuillez vérifier le code dans l'e-mail et le saisir à nouveau.",
+            "errorExpired": "Le code a expiré ou a été mal saisi trop souvent. Veuillez demander un nouveau code.",
+            "errorLogin": "Nous n'avons pas pu vous connecter. Veuillez vous connecter avec votre mot de passe ou demander un nouveau code."
+        }
     }
 }

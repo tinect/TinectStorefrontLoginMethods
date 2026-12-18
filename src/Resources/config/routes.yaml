@@ -10,3 +10,7 @@ oauth:
 two_factor:
     resource: ../../TwoFactor/Controller
     type: attribute
+
+email_code:
+    resource: ../../EmailCode/Controller
+    type: attribute

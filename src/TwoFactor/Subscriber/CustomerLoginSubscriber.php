@@ -159,6 +159,11 @@ readonly class CustomerLoginSubscriber implements EventSubscriberInterface
             return;
         }
 
+        // The login code was sent to the same mailbox, a second code by e-mail would prove nothing new.
+        if ($loginMethod === LoginMethod::EmailCode && $method === CustomerMethodResolver::METHOD_EMAIL) {
+            return;
+        }
+
         $session = $request->getSession();
         $session->set(self::SESSION_NAME, true);
         $session->remove(self::SESSION_TARGET_URL);

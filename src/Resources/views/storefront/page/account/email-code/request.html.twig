@@ -1,0 +1,54 @@
+{% sw_extends '@Storefront/storefront/base.html.twig' %}
+
+{% block base_content %}
+    {% block page_tinect_email_code_request %}
+        <div class="tinect-email-code row justify-content-md-center">
+            <div class="col-md-8 col-lg-6">
+                <form method="post"
+                      class="tinect-email-code-request-form card"
+                      action="{{ path('frontend.tinect-login.email-code.request') }}"
+                      data-form-handler="true">
+                    {% block page_tinect_email_code_request_title %}
+                        <h1 class="card-title">{{ 'tinect-email-code.request.title'|trans|sw_sanitize }}</h1>
+                    {% endblock %}
+
+                    <div class="card-body">
+                        {% block page_tinect_email_code_request_info %}
+                            <p class="card-text mb-3">{{ 'tinect-email-code.request.info'|trans|sw_sanitize }}</p>
+                        {% endblock %}
+
+                        {% block page_tinect_email_code_request_redirect %}
+                            {% for key, value in redirect %}
+                                <input type="hidden" name="{{ key }}" value="{{ value }}">
+                            {% endfor %}
+                        {% endblock %}
+
+                        {% block page_tinect_email_code_request_email %}
+                            {% sw_include '@Storefront/storefront/component/form/form-input.html.twig' with {
+                                type: 'email',
+                                label: 'tinect-email-code.request.emailLabel'|trans|sw_sanitize,
+                                id: 'tinectEmailCodeEmail',
+                                name: 'email',
+                                value: email,
+                                autocomplete: 'username',
+                                validationRules: 'required,email',
+                                additionalClass: 'mb-3',
+                            } %}
+                        {% endblock %}
+
+                        {% block page_tinect_email_code_request_actions %}
+                            <div class="d-flex flex-wrap gap-2 justify-content-between">
+                                <a href="{{ path('frontend.account.login.page', redirect) }}" class="btn btn-outline-secondary">
+                                    {{ 'tinect-email-code.backToLogin'|trans|sw_sanitize }}
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    {{ 'tinect-email-code.request.submit'|trans|sw_sanitize }}
+                                </button>
+                            </div>
+                        {% endblock %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% endblock %}
+{% endblock %}

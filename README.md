@@ -5,6 +5,7 @@ One plugin for the customer login in the Shopware 6 storefront:
 - **Passkeys** (WebAuthn / FIDO2) — fingerprint, face recognition or device PIN instead of a password
 - **Social login** (OAuth2 / OpenID Connect) — GitHub, Microsoft Entra ID, Google or any OIDC provider
 - **Two-factor authentication** for customers — authenticator app or code by e-mail
+- **Login with code by e-mail** — log in without password, with a one-time code sent to the customer's e-mail address
 
 The plugin is compatible with Shopware 6.7.10 and higher.
 
@@ -388,6 +389,43 @@ can't be sent, the login fails with `503` and `TINECT_2FA__EMAIL_CODE_NOT_SENT`.
 A storefront login that still waits for the second factor can not be used by the Store API either: requests with
 `sw-context-source: session` and the storefront session cookie fail with `403` and the error code
 `TINECT_2FA__VERIFICATION_PENDING` until the code was entered on the verification page.
+
+## ✉️ Login with code by e-mail
+
+### Features
+- Button "Log in without password: code by e-mail" on the storefront login page (`/account/login/code`)
+- The customer enters their e-mail address and gets a 6-digit code, valid for 10 minutes and for 5 attempts
+- The code only works in the browser that asked for it: only a hash of it is kept, in that browser's session
+- Every answer looks the same, whether an account exists for the address or not. An address without account (or
+  without permission to log in with a code) gets a placeholder that never matches, with the same wait times
+- Requests and attempts are throttled per IP address with the Shopware `login` rate limiter, mails per customer with
+  the `reset_password` rate limiter, shared with the 2FA codes by e-mail
+- The login keeps the target of the login page, e.g. the checkout
+
+Turned off after installing. Turn it on in the plugin configuration ("Enable login with code by e-mail"), also per
+sales channel.
+
+### Who gets a code
+Same rules as the password login: active customers, no guests, assigned to the sales channel, double opt-in confirmed.
+No code is sent to customers who turned off their password login, for their passkeys or by a social login with
+**Disable password login**, as the code replaces the password. E-mail addresses of an enforced domain of a social login
+are redirected straight to the provider. All this is checked again right before the login.
+
+### Two-factor authentication
+The code replaces the password, not the second factor. Customers with an authenticator app have to enter its code
+afterwards. Customers with 2FA codes by e-mail (chosen or enforced) are not asked again: the login code was sent to the
+same mailbox. Trusted devices skip the second factor as usual.
+
+### Mail
+The mail uses the template type "Login with code by e-mail" (`tinect_login.email_login_code`), which can be edited in the
+administration under Settings > Email templates. It gets the variables `customer`, `code`, `expiresInMinutes` and
+`salesChannel`. It is sent with Shopware's mail service, so it uses the message queue if the mailer is configured for it.
+
+### Good to know
+- Access to the customer's mailbox is enough to log in. This is no new risk: "Forgot password" allows the same.
+- The code has to be entered in the browser that asked for it. Reading the mail on another device works, the customer
+  only types the code.
+- There is no login with code via the Store API yet.
 
 ## 🔄 Switching from the single plugins
 

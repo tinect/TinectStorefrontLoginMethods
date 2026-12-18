@@ -4,10 +4,11 @@
     {{ parent() }}
 
     {% set oauthClients = tinect_oauth_clients(context.context) %}
+    {% set tinectEmailCodeLogin = config('TinectStorefrontLoginMethods.config.emailCodeLoginEnabled') %}
 
     {% block component_account_login_methods_divider %}
-        {# shown for the social login buttons; without them the passkey login shows it, if the browser supports passkeys #}
-        <div class="tinect-oauth-divider my-3{% if oauthClients is empty %} d-none{% endif %}"
+        {# shown for the social login buttons and the login with code; without them the passkey login shows it, if the browser supports passkeys #}
+        <div class="tinect-oauth-divider my-3{% if oauthClients is empty and not tinectEmailCodeLogin %} d-none{% endif %}"
              data-tinect-login-divider="true">
             <div class="tinect-oauth-divider-inner">
                 <span class="tinect-oauth-divider-text">{{ 'tinect-oauth.login.orLoginWith'|trans|sw_sanitize }}</span>
@@ -49,6 +50,25 @@
                         {{ 'tinect-oauth.login.loginWith'|trans({ '%provider%': client.name })|sw_sanitize }}
                     </a>
                 {% endfor %}
+            </div>
+        {% endif %}
+    {% endblock %}
+
+    {% block component_account_login_email_code %}
+        {% if tinectEmailCodeLogin %}
+            {% set tinectEmailCodeParameters = {} %}
+            {% if redirectTo is not empty %}
+                {% set tinectEmailCodeParameters = tinectEmailCodeParameters|merge({ redirectTo: redirectTo }) %}
+            {% endif %}
+            {% if redirectParameters is not empty %}
+                {% set tinectEmailCodeParameters = tinectEmailCodeParameters|merge({ redirectParameters: redirectParameters is iterable ? redirectParameters|json_encode : redirectParameters }) %}
+            {% endif %}
+
+            <div class="tinect-email-code-login d-grid{% if oauthClients|length > 0 %} mt-2{% endif %}">
+                <a href="{{ path('frontend.tinect-login.email-code.page', tinectEmailCodeParameters) }}"
+                   class="btn btn-outline-secondary">
+                    {{ 'tinect-email-code.login.button'|trans|sw_sanitize }}
+                </a>
             </div>
         {% endif %}
     {% endblock %}

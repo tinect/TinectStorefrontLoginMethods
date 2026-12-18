@@ -221,5 +221,32 @@
                 "removed-all": "All devices have been removed. Logging in requires a code again on every device."
             }
         }
+    },
+    "tinect-email-code": {
+        "login": {
+            "button": "Log in without password: code by e-mail"
+        },
+        "backToLogin": "Back to login",
+        "errorThrottled": "You have tried too often. Please wait %seconds% seconds and then try again.",
+        "request": {
+            "title": "Log in with a code by e-mail",
+            "info": "Enter the e-mail address of your customer account. We will send you a code that lets you log in without your password.",
+            "emailLabel": "E-mail address",
+            "submit": "Send code",
+            "errorEmail": "Please enter a valid e-mail address."
+        },
+        "verify": {
+            "title": "Enter code",
+            "info": "If there is a customer account for <strong>%email%</strong>, we have sent you a code. Please enter it here. The code is valid for %minutes% minutes.",
+            "noMail": "You did not get an e-mail? Please also check your spam folder. If you turned off the login with password for your customer account, please log in as usual with your passkey or your linked account.",
+            "codeLabel": "Code from the e-mail",
+            "submit": "Log in",
+            "resend": "Send code again",
+            "resent": "If there is a customer account for this e-mail address, we have sent you a new code.",
+            "otherEmail": "Use a different e-mail address",
+            "errorCode": "The code is not correct. Please check the code in the e-mail and enter it again.",
+            "errorExpired": "The code has expired or was entered wrongly too often. Please ask for a new code.",
+            "errorLogin": "We could not log you in. Please log in with your password or ask for a new code."
+        }
     }
 }

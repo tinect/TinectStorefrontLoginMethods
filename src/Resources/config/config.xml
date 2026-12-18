@@ -69,4 +69,18 @@
             <defaultValue>true</defaultValue>
         </input-field>
     </card>
+
+    <card>
+        <title>Login with code by e-mail</title>
+        <title lang="de-DE">Anmeldung mit Code per E-Mail</title>
+
+        <input-field type="bool">
+            <name>emailCodeLoginEnabled</name>
+            <label>Enable login with code by e-mail</label>
+            <label lang="de-DE">Anmeldung mit Code per E-Mail aktivieren</label>
+            <helpText>Customers can log in without their password: they get a one-time code by e-mail and enter it in the same browser. Access to the mailbox is then enough to log in, as with "Forgot password". Customers who turned off their password login for passkeys or a social login get no code.</helpText>
+            <helpText lang="de-DE">Kunden können sich ohne Passwort anmelden: Sie erhalten einen Einmalcode per E-Mail und geben ihn im selben Browser ein. Zugriff auf das Postfach genügt dann für die Anmeldung, wie bei "Passwort vergessen". Kunden, die ihre Passwort-Anmeldung für Passkeys oder einen Social Login deaktiviert haben, erhalten keinen Code.</helpText>
+            <defaultValue>false</defaultValue>
+        </input-field>
+    </card>
 </config>

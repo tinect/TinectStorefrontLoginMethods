@@ -1,0 +1,69 @@
+{% sw_extends '@Storefront/storefront/base.html.twig' %}
+
+{% block base_content %}
+    {% block page_tinect_email_code_verify %}
+        <div class="tinect-email-code row justify-content-md-center">
+            <div class="col-md-8 col-lg-6">
+                <form method="post"
+                      class="tinect-email-code-verify-form card"
+                      action="{{ path('frontend.tinect-login.email-code.verify') }}">
+                    {% block page_tinect_email_code_verify_title %}
+                        <h1 class="card-title">{{ 'tinect-email-code.verify.title'|trans|sw_sanitize }}</h1>
+                    {% endblock %}
+
+                    <div class="card-body">
+                        {% block page_tinect_email_code_verify_info %}
+                            <p class="card-text mb-3">
+                                {{ 'tinect-email-code.verify.info'|trans({ '%email%': email|e, '%minutes%': expiresInMinutes })|sw_sanitize }}
+                            </p>
+                        {% endblock %}
+
+                        {% block page_tinect_email_code_verify_redirect %}
+                            {% for key, value in redirect %}
+                                <input type="hidden" name="{{ key }}" value="{{ value }}">
+                            {% endfor %}
+                        {% endblock %}
+
+                        {% block page_tinect_email_code_verify_code %}
+                            <label for="tinectEmailCode" class="form-label">{{ 'tinect-email-code.verify.codeLabel'|trans|sw_sanitize }}</label>
+                            <input type="text"
+                                   class="form-control form-control-lg mb-3"
+                                   autocomplete="one-time-code"
+                                   inputmode="numeric"
+                                   pattern="[0-9 ]*"
+                                   maxlength="7"
+                                   id="tinectEmailCode"
+                                   name="code"
+                                   required="required"
+                                   autofocus>
+                        {% endblock %}
+
+                        {% block page_tinect_email_code_verify_actions %}
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    {{ 'tinect-email-code.verify.submit'|trans|sw_sanitize }}
+                                </button>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-3 justify-content-between mt-3">
+                                <button type="submit"
+                                        class="btn btn-link p-0"
+                                        formaction="{{ path('frontend.tinect-login.email-code.resend') }}"
+                                        formnovalidate>
+                                    {{ 'tinect-email-code.verify.resend'|trans|sw_sanitize }}
+                                </button>
+                                <a href="{{ path('frontend.tinect-login.email-code.page', redirect) }}" class="btn btn-link p-0">
+                                    {{ 'tinect-email-code.verify.otherEmail'|trans|sw_sanitize }}
+                                </a>
+                            </div>
+                        {% endblock %}
+
+                        {% block page_tinect_email_code_verify_no_mail %}
+                            <p class="card-text text-muted small mt-4 mb-0">{{ 'tinect-email-code.verify.noMail'|trans|sw_sanitize }}</p>
+                        {% endblock %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% endblock %}
+{% endblock %}
