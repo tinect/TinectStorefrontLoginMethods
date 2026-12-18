@@ -221,5 +221,32 @@
                 "removed-all": "Wszystkie urządzenia zostały usunięte. Przy następnym logowaniu na każdym urządzeniu ponownie wymagany będzie kod."
             }
         }
+    },
+    "tinect-email-code": {
+        "login": {
+            "button": "Zaloguj się bez hasła: kod e-mailem"
+        },
+        "backToLogin": "Powrót do logowania",
+        "errorThrottled": "Zbyt wiele prób. Odczekaj %seconds% sekund i spróbuj ponownie.",
+        "request": {
+            "title": "Logowanie kodem z e-maila",
+            "info": "Podaj adres e-mail swojego konta klienta. Wyślemy Ci kod, dzięki któremu zalogujesz się bez hasła.",
+            "emailLabel": "Adres e-mail",
+            "submit": "Wyślij kod",
+            "errorEmail": "Podaj prawidłowy adres e-mail."
+        },
+        "verify": {
+            "title": "Wprowadź kod",
+            "info": "Jeśli dla adresu <strong>%email%</strong> istnieje konto klienta, wysłaliśmy Ci kod. Wpisz go tutaj. Kod jest ważny przez %minutes% minut.",
+            "noMail": "Nie otrzymałeś e-maila? Sprawdź również folder spamu. Jeśli logowanie hasłem zostało wyłączone dla Twojego konta klienta, zaloguj się jak zwykle kluczem dostępu lub połączonym kontem.",
+            "codeLabel": "Kod z e-maila",
+            "submit": "Zaloguj się",
+            "resend": "Wyślij kod ponownie",
+            "resent": "Jeśli dla tego adresu e-mail istnieje konto klienta, wysłaliśmy Ci nowy kod.",
+            "otherEmail": "Użyj innego adresu e-mail",
+            "errorCode": "Kod jest nieprawidłowy. Sprawdź kod w e-mailu i wpisz go ponownie.",
+            "errorExpired": "Kod wygasł lub został zbyt wiele razy wpisany błędnie. Poproś o nowy kod.",
+            "errorLogin": "Nie udało się Cię zalogować. Zaloguj się hasłem lub poproś o nowy kod."
+        }
     }
 }

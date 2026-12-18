@@ -73,15 +73,26 @@ readonly class ConfigurationService
      * Whether a login with this method asks for the second factor. A passkey is a second factor of its own, and
      * social login providers usually have their own; both can be turned off per sales channel.
      * Unset counts as on (skip), like the defaults in config.xml.
+     * A login with a code by e-mail has no option: it replaces the password, not the second factor.
      */
     public function isSkippedAfter(LoginMethod $method, ?string $salesChannelId = null): bool
     {
         $key = match ($method) {
             LoginMethod::Passkey => 'twoFactorSkipAfterPasskey',
             LoginMethod::OAuth => 'twoFactorSkipAfterOAuth',
+            LoginMethod::EmailCode => null,
         };
 
+        if ($key === null) {
+            return false;
+        }
+
         return $this->systemConfig->get(self::CONFIGURATION_KEY . $key, $salesChannelId) !== false;
+    }
+
+    public function isEmailCodeLoginEnabled(?string $salesChannelId = null): bool
+    {
+        return $this->systemConfig->getBool(self::CONFIGURATION_KEY . 'emailCodeLoginEnabled', $salesChannelId);
     }
 
     public function getStorefrontTrustedDeviceDays(?string $salesChannelId = null): int

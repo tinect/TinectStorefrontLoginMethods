@@ -59,6 +59,37 @@ final class CustomerLoginSubscriberTest extends TestCase
         static::assertSame($asks, $request->getSession()->has(CustomerLoginSubscriber::SESSION_NAME));
     }
 
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function emailCodeLoginProvider(): iterable
+    {
+        yield 'app asks' => [CustomerMethodResolver::METHOD_TOTP, true];
+        yield 'codes by e-mail skip' => [CustomerMethodResolver::METHOD_EMAIL, false];
+    }
+
+    #[DataProvider('emailCodeLoginProvider')]
+    public function testLoginWithCodeByEmailAsksOnlyForOtherSecondFactor(string $method, bool $asks): void
+    {
+        $request = new Request();
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        LoginMethod::EmailCode->mark($request);
+
+        $this->login($request, ['twoFactorSkipAfterPasskey' => true, 'twoFactorSkipAfterOAuth' => true], method: $method);
+
+        static::assertSame($asks, $request->getSession()->has(CustomerLoginSubscriber::SESSION_NAME));
+    }
+
+    public function testPasswordLoginAsksForCodeByEmail(): void
+    {
+        $request = new Request();
+        $request->setSession(new Session(new MockArraySessionStorage()));
+
+        $this->login($request, [], method: CustomerMethodResolver::METHOD_EMAIL);
+
+        static::assertTrue($request->getSession()->has(CustomerLoginSubscriber::SESSION_NAME));
+    }
+
     public function testSkipOptionIsReadPerSalesChannel(): void
     {
         $request = new Request();
@@ -164,7 +195,7 @@ final class CustomerLoginSubscriberTest extends TestCase
     /**
      * @param array<string, mixed> $config
      */
-    private function login(Request $request, array $config, bool $prefixed = false): void
+    private function login(Request $request, array $config, bool $prefixed = false, string $method = CustomerMethodResolver::METHOD_TOTP): void
     {
         if (!$prefixed) {
             $prefixedConfig = [];
@@ -178,7 +209,7 @@ final class CustomerLoginSubscriberTest extends TestCase
         $requestStack->push($request);
 
         $methodResolver = static::createStub(CustomerMethodResolver::class);
-        $methodResolver->method('resolve')->willReturn('totp');
+        $methodResolver->method('resolve')->willReturn($method);
 
         $subscriber = new CustomerLoginSubscriber(
             $requestStack,

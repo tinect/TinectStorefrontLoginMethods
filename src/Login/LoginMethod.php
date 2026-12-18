@@ -12,6 +12,7 @@ enum LoginMethod: string
 {
     case Passkey = 'passkey';
     case OAuth = 'oauth';
+    case EmailCode = 'email_code';
 
     private const ATTRIBUTE = 'tinect_login.method';
 

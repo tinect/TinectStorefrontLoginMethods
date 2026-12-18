@@ -36,9 +36,16 @@ readonly class EmailCodeService
 
     public const OAUTH_CONNECT_MAIL_TEMPLATE_TYPE = 'tinect_login.oauth_connect_code';
 
+    public const EMAIL_LOGIN_MAIL_TEMPLATE_TYPE = 'tinect_login.email_login_code';
+
     public const PURPOSE_LOGIN = 'login';
 
     public const PURPOSE_OAUTH_CONNECT = 'oauth_connect';
+
+    /**
+     * Login without password: the code replaces the password, so the customer is not known before it is checked.
+     */
+    public const PURPOSE_EMAIL_LOGIN = 'email_login';
 
     public const TTL_SECONDS = 600;
 
@@ -85,6 +92,34 @@ readonly class EmailCodeService
         ]);
 
         return true;
+    }
+
+    /**
+     * Keeps a pending code that can never match, for an e-mail address that gets no code. The session then looks
+     * the same as after a sent code (attempts, resend wait time), so the answers do not reveal whether an account exists.
+     */
+    public function sendPlaceholder(SessionInterface $session, string $purpose): void
+    {
+        $session->set(self::sessionKey($purpose), [
+            'customerId' => '',
+            'hash' => hash('sha256', random_bytes(32)),
+            'expiresAt' => time() + self::TTL_SECONDS,
+            'sentAt' => time(),
+            'attempts' => 0,
+        ]);
+    }
+
+    /**
+     * Customer the pending code was sent to, '' for a placeholder, null without a pending code.
+     */
+    public function getPendingCustomerId(SessionInterface $session, string $purpose): ?string
+    {
+        $pending = $session->get(self::sessionKey($purpose));
+        if (!\is_array($pending) || !\is_string($pending['customerId'] ?? null)) {
+            return null;
+        }
+
+        return $this->getPending($session, $pending['customerId'], $purpose) === null ? null : $pending['customerId'];
     }
 
     /**
@@ -330,6 +365,7 @@ readonly class EmailCodeService
     {
         return match ($purpose) {
             self::PURPOSE_OAUTH_CONNECT => self::OAUTH_CONNECT_MAIL_TEMPLATE_TYPE,
+            self::PURPOSE_EMAIL_LOGIN => self::EMAIL_LOGIN_MAIL_TEMPLATE_TYPE,
             default => self::MAIL_TEMPLATE_TYPE,
         };
     }

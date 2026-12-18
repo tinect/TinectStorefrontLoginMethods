@@ -15,8 +15,8 @@ use Tinect\StorefrontLoginMethods\OAuth\Validation\NotEnforcedEmailDomain;
 
 /**
  * Forces customers whose email domain is enforced by an OAuth client to use that client:
- * storefront login, registration and password recovery are redirected to the provider,
- * Store API requests and email changes are rejected via validation.
+ * storefront login (with password or with a code by e-mail), registration and password recovery are redirected
+ * to the provider, Store API requests and email changes are rejected via validation.
  */
 final readonly class EnforcedEmailDomainSubscriber implements EventSubscriberInterface
 {
@@ -28,6 +28,7 @@ final readonly class EnforcedEmailDomainSubscriber implements EventSubscriberInt
         'frontend.account.register.save' => ['email'],
         // the recovery form sends email[email]
         'frontend.account.recover.request' => ['email', 'email'],
+        'frontend.tinect-login.email-code.request' => ['email'],
     ];
 
     public function __construct(

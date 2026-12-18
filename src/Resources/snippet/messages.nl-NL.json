@@ -221,5 +221,32 @@
                 "removed-all": "Alle apparaten zijn verwijderd. Bij de volgende keer inloggen is op elk apparaat weer een code nodig."
             }
         }
+    },
+    "tinect-email-code": {
+        "login": {
+            "button": "Inloggen zonder wachtwoord: code per e-mail"
+        },
+        "backToLogin": "Terug naar inloggen",
+        "errorThrottled": "U heeft het te vaak geprobeerd. Wacht %seconds% seconden en probeer het dan opnieuw.",
+        "request": {
+            "title": "Inloggen met een code per e-mail",
+            "info": "Voer het e-mailadres van uw klantaccount in. Wij sturen u een code waarmee u zonder wachtwoord kunt inloggen.",
+            "emailLabel": "E-mailadres",
+            "submit": "Code versturen",
+            "errorEmail": "Voer een geldig e-mailadres in."
+        },
+        "verify": {
+            "title": "Code invoeren",
+            "info": "Als er een klantaccount bestaat voor <strong>%email%</strong>, hebben wij u een code gestuurd. Voer deze hier in. De code is %minutes% minuten geldig.",
+            "noMail": "Heeft u geen e-mail ontvangen? Kijk ook in uw spammap. Als u het inloggen met wachtwoord voor uw klantaccount heeft uitgeschakeld, log dan zoals gewoonlijk in met uw passkey of uw gekoppelde account.",
+            "codeLabel": "Code uit de e-mail",
+            "submit": "Inloggen",
+            "resend": "Code opnieuw versturen",
+            "resent": "Als er een klantaccount voor dit e-mailadres bestaat, hebben wij u een nieuwe code gestuurd.",
+            "otherEmail": "Ander e-mailadres gebruiken",
+            "errorCode": "De code is niet juist. Controleer de code in de e-mail en voer deze opnieuw in.",
+            "errorExpired": "De code is verlopen of te vaak verkeerd ingevoerd. Vraag een nieuwe code aan.",
+            "errorLogin": "Wij konden u niet inloggen. Log in met uw wachtwoord of vraag een nieuwe code aan."
+        }
     }
 }

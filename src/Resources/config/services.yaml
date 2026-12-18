@@ -19,6 +19,7 @@ services:
         exclude:
             - ../../Migration/
             - ../../Resources/
+            - ../../EmailCode/Mail/
             - ../../Login/AccountNoticeDetails.php
             - ../../Login/Event/
             - ../../Login/Mail/
